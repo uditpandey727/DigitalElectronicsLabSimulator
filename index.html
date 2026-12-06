@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0e14" />
+  <title>Digital Electronics Lab Visualizer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='6' y='4' width='16' height='20' rx='2' fill='%2310161f' stroke='%2322c55e' stroke-width='2'/%3E%3Ccircle cx='14' cy='14' r='3' fill='%2322c55e'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/circuits.js"></script>
+  <script defer src="js/ic-pinout.js"></script>
+  <script defer src="js/ic-map.js"></script>
+  <script defer src="js/ic-map-specs.js"></script>
+  <script defer src="js/experiments.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Top Header -->
+    <header class="mobile-topbar" aria-label="Mobile navigation header">
+      <button
+        type="button"
+        id="sidebar-toggle"
+        class="icon-btn"
+        aria-label="Open experiments menu"
+        aria-expanded="false"
+        aria-controls="sidebar"
+      >
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+      <div class="mobile-brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="mobile-brand-title">DE Lab Visualizer</span>
+      </div>
+      <span id="mobile-exp-badge" class="exp-pill-mini">EXP 01</span>
+    </header>
+
+    <!-- Backdrop for Mobile Drawer -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Experiments navigation">
+      <div class="sidebar-header">
+        <div class="brand-lockup">
+          <div class="brand-chip" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="24" height="24">
+              <rect x="6" y="4" width="16" height="20" rx="2" fill="#16202d" stroke="#22c55e" stroke-width="1.5" />
+              <path d="M11 4a3 3 0 0 0 6 0" fill="none" stroke="#22c55e" stroke-width="1.4" />
+              <line x1="2" y1="9" x2="6" y2="9" stroke="#94a3b8" stroke-width="1.8" />
+              <line x1="2" y1="14" x2="6" y2="14" stroke="#94a3b8" stroke-width="1.8" />
+              <line x1="2" y1="19" x2="6" y2="19" stroke="#94a3b8" stroke-width="1.8" />
+              <line x1="22" y1="9" x2="26" y2="9" stroke="#22c55e" stroke-width="1.8" />
+              <line x1="22" y1="14" x2="26" y2="14" stroke="#94a3b8" stroke-width="1.8" />
+              <line x1="22" y1="19" x2="26" y2="19" stroke="#ef4444" stroke-width="1.8" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Digital Electronics</h1>
+            <p class="brand-subtitle">Lab Visualizer &middot; TTL +5V</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="sidebar-close"
+          class="icon-btn mobile-only"
+          aria-label="Close experiments menu"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-legend" aria-label="Logic level legend">
+        <span class="legend-item">
+          <span class="led-dot led-high" aria-hidden="true"></span>
+          <span>1 (HIGH &middot; +5V)</span>
+        </span>
+        <span class="legend-item">
+          <span class="led-dot led-low" aria-hidden="true"></span>
+          <span>0 (LOW &middot; 0V)</span>
+        </span>
+      </div>
+
+      <nav class="exp-nav" aria-label="Lab experiments list">
+        <div class="exp-nav-heading">Lab Manual (10 Practicals)</div>
+        <ul id="exp-list" class="exp-list"></ul>
+      </nav>
+
+      <footer class="sidebar-footer">
+        <div class="status-line">
+          <span class="status-pulse" aria-hidden="true"></span>
+          <span>Offline Ready &middot; No Build</span>
+        </div>
+        <div class="phase-note">Core Engine &middot; Exp 01&ndash;10 Ready</div>
+      </footer>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main id="main-content" class="main-content">
+      <div class="main-inner">
+        <!-- Experiment Header -->
+        <section id="exp-header" class="exp-header"></section>
+
+        <!-- Experiment Tab Bar -->
+        <nav class="tabs-bar-wrap" aria-label="Experiment sections">
+          <div id="tabs-bar" class="tabs-bar" role="tablist"></div>
+        </nav>
+
+        <!-- Active Tab Content -->
+        <section id="tab-panel" class="tab-panel" role="tabpanel"></section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
+
