@@ -2038,20 +2038,20 @@
   }
 
   /* =========================================================
-     EXP 8: 2x1 & 4x1 MUX (Gate-Level: 7404, 7408, 7432)
+     EXP 8: 2x1 MUX (7404/7408/7432) & 4x1 MUX (7404, 7411 x2, 7432)
      ========================================================= */
   function renderMuxCircuitTab(exp) {
     var selectorCard = document.createElement('div');
     selectorCard.className = 'lab-card';
     selectorCard.innerHTML =
       '<div class="lab-card-header"><h3 class="section-title">Select Multiplexer Size (Gate-Level)</h3>' +
-      '<span class="section-tag">ICs 7404, 7408 &amp; 7432 · Active Path Highlighted</span></div>';
+      '<span class="section-tag">4×1 uses 7404, 7411 × 2 &amp; 7432 · Active Path Highlighted</span></div>';
 
     var sizeBar = document.createElement('div');
     sizeBar.className = 'selector-bar';
     [
       { id: '2x1', label: '2×1 MUX', code: 'S → I0, I1' },
-      { id: '4x1', label: '4×1 MUX', code: 'S1,S0 → U2 Decoder → U3 → U4' }
+      { id: '4x1', label: '4×1 MUX', code: 'S1,S0 → U2,U3 (7411) → U4' }
     ].forEach(function (sz) {
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -2075,7 +2075,7 @@
     wsCard.className = 'lab-card';
     wsCard.innerHTML =
       '<div class="lab-card-header"><h3 class="section-title">' +
-      (is2x1 ? '2×1 MUX (Gate-Level: 7404, 7408, 7432)' : '4×1 MUX (Gate-Level: U1=7404, U2=7408, U3=7408, U4=7432)') +
+      (is2x1 ? '2×1 MUX (Gate-Level: 7404, 7408, 7432)' : '4×1 MUX (Gate-Level: U1=7404, U2=7411, U3=7411, U4=7432)') +
       '</h3><span class="section-tag">Active Select Path Highlighted</span></div>';
 
     var pathBanner = document.createElement('div');
@@ -2120,10 +2120,10 @@
     });
 
     var mux4PinPaths = [
-      { dPin: 'U2.3', tPin: 'U3.3', orPin: 'U4.3', orLabel: 'U4.1' },
-      { dPin: 'U2.6', tPin: 'U3.6', orPin: 'U4.3', orLabel: 'U4.2' },
-      { dPin: 'U2.8', tPin: 'U3.8', orPin: 'U4.6', orLabel: 'U4.4' },
-      { dPin: 'U2.11', tPin: 'U3.11', orPin: 'U4.6', orLabel: 'U4.5' }
+      { term: 'S1̅·S0̅·I0', gate: 'U2 Gate 1 (1,2,13→12)', tPin: 'U2.12', orIn: 'U4.1', orMid: 'U4.3' },
+      { term: 'S1̅·S0·I1', gate: 'U2 Gate 2 (3,4,5→6)', tPin: 'U2.6', orIn: 'U4.2', orMid: 'U4.3' },
+      { term: 'S1·S0̅·I2', gate: 'U2 Gate 3 (9,10,11→8)', tPin: 'U2.8', orIn: 'U4.4', orMid: 'U4.6' },
+      { term: 'S1·S0·I3', gate: 'U3 Gate 1 (1,2,13→12)', tPin: 'U3.12', orIn: 'U4.5', orMid: 'U4.6' }
     ];
 
     var cCtrl = Engine.mountCircuit(circuitMount, spec, {
@@ -2152,7 +2152,7 @@
           pathBanner.innerHTML =
             '<div class="callout-title">Active Data Path — Select (S1, S0) = ' + vals.S1 + vals.S0 + '₂</div>' +
             '<div class="mono" style="font-size:0.88rem">' +
-            'Decoded <strong>D' + selIdx + ' (' + pInfo.dPin + ') = 1</strong> → gates <strong>' + selName + ' = ' + selBit + '</strong> into <strong>T' + selIdx + ' (' + pInfo.tPin + ') = ' + selBit + '</strong> → OR (' + pInfo.orLabel + ' → ' + pInfo.orPin + ' → U4.8) → <strong>Y = ' + selBit + '</strong>' +
+            'Active 7411 Gate: <strong>' + pInfo.gate + '</strong> → <strong>T' + selIdx + ' = ' + pInfo.term + ' = ' + selBit + '</strong> (' + pInfo.tPin + ') → OR (' + pInfo.orIn + ' → ' + pInfo.orMid + ' → U4.8) → <strong>Y = ' + selBit + '</strong>' +
             '</div>';
         }
 
@@ -2178,26 +2178,26 @@
     var c1 = document.createElement('div');
     c1.className = 'lab-card';
     c1.innerHTML =
-      '<div class="lab-card-header"><h3 class="section-title">2×1 &amp; 4×1 MUX Functional Truth Tables</h3><span class="section-tag">Gate-Level (7404, 7408, 7432)</span></div>' +
+      '<div class="lab-card-header"><h3 class="section-title">2×1 &amp; 4×1 MUX Functional Truth Tables</h3><span class="section-tag">4×1 MUX: 7404, 7411 × 2 &amp; 7432</span></div>' +
       '<div class="grid-2">' +
       '<div><h4 style="margin:0 0 8px">2×1 MUX (Y = S̅·I0 + S·I1)</h4>' +
       '<div class="tt-wrap"><table class="truth-table"><thead><tr><th>Select (S)</th><th>Enabled Term</th><th>Output Y</th></tr></thead><tbody>' +
       '<tr class="' + (active2Idx === 0 ? 'is-current-row' : '') + '"><td><span class="bit-pill bit-0">0</span></td><td class="mono">S̅·I0</td><td><strong>I0</strong> (= ' + gi.I0 + ')</td></tr>' +
       '<tr class="' + (active2Idx === 1 ? 'is-current-row' : '') + '"><td><span class="bit-pill bit-1">1</span></td><td class="mono">S·I1</td><td><strong>I1</strong> (= ' + gi.I1 + ')</td></tr>' +
       '</tbody></table></div></div>' +
-      '<div><h4 style="margin:0 0 8px">4×1 MUX (U1=7404, U2=7408, U3=7408, U4=7432)</h4>' +
-      '<div class="tt-wrap"><table class="truth-table"><thead><tr><th>S1</th><th>S0</th><th>Active Decode</th><th>Enabled Term</th><th>Output Y (U4.8)</th></tr></thead><tbody>' +
+      '<div><h4 style="margin:0 0 8px">4×1 MUX (U1=7404, U2=7411, U3=7411, U4=7432)</h4>' +
+      '<div class="tt-wrap"><table class="truth-table"><thead><tr><th>S1</th><th>S0</th><th>Active 7411 Gate</th><th>Enabled Term</th><th>Output Y (U4.8)</th></tr></thead><tbody>' +
       [
-        { s1: 0, s0: 0, d: 'D0 (U2.3)=1', t: 'T0 (U3.3)=I0', inp: 'I0' },
-        { s1: 0, s0: 1, d: 'D1 (U2.6)=1', t: 'T1 (U3.6)=I1', inp: 'I1' },
-        { s1: 1, s0: 0, d: 'D2 (U2.8)=1', t: 'T2 (U3.8)=I2', inp: 'I2' },
-        { s1: 1, s0: 1, d: 'D3 (U2.11)=1', t: 'T3 (U3.11)=I3', inp: 'I3' }
+        { s1: 0, s0: 0, g: 'U2 G1 (1,2,13→12)', t: 'T0 (U2.12)=S1̅·S0̅·I0', inp: 'I0' },
+        { s1: 0, s0: 1, g: 'U2 G2 (3,4,5→6)', t: 'T1 (U2.6)=S1̅·S0·I1', inp: 'I1' },
+        { s1: 1, s0: 0, g: 'U2 G3 (9,10,11→8)', t: 'T2 (U2.8)=S1·S0̅·I2', inp: 'I2' },
+        { s1: 1, s0: 1, g: 'U3 G1 (1,2,13→12)', t: 'T3 (U3.12)=S1·S0·I3', inp: 'I3' }
       ].map(function (row, idx) {
         return (
           '<tr class="' + (active4Idx === idx ? 'is-current-row' : '') + '">' +
           '<td><span class="bit-pill bit-' + row.s1 + '">' + row.s1 + '</span></td>' +
           '<td><span class="bit-pill bit-' + row.s0 + '">' + row.s0 + '</span></td>' +
-          '<td class="mono">' + row.d + '</td>' +
+          '<td class="mono">' + row.g + '</td>' +
           '<td class="mono">' + row.t + '</td>' +
           '<td><strong>' + row.inp + '</strong> (= ' + gi[row.inp] + ')</td>' +
           '</tr>'

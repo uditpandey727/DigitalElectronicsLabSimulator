@@ -687,14 +687,14 @@
     }
 
     /* =======================================================
-       EXP 8: 2x1 MUX (Gates) & 4x1 MUX (Gates: 7404, 7408 x2, 7432)
+       EXP 8: 2x1 MUX (Gates) & 4x1 MUX (Gates: 7404, 7411 x2, 7432)
        ======================================================= */
     if (expId === 8) {
       var mux2Chips = [{ ref: 'U1', ic: '7404' }, { ref: 'U2', ic: '7408' }, { ref: 'U3', ic: '7432' }];
       var mux4Chips = [
         { ref: 'U1', ic: '7404' },
-        { ref: 'U2', ic: '7408' },
-        { ref: 'U3', ic: '7408' },
+        { ref: 'U2', ic: '7411' },
+        { ref: 'U3', ic: '7411' },
         { ref: 'U4', ic: '7432' }
       ];
       return [
@@ -752,8 +752,9 @@
         },
         {
           key: 'mux-4x1-gates',
-          label: '4×1 MUX (Gates: U1=7404, U2=7408, U3=7408, U4=7432)',
-          title: 'Exp 8 — 4×1 MUX Gate-Level IC Map',
+          label: '4×1 MUX (Gates: U1=7404, U2=7411, U3=7411, U4=7432)',
+          title: 'Exp 8 — 4×1 MUX Gate-Level IC Map (IC 7411)',
+          diagramNote: 'Each product term T0–T3 uses one 3-input AND gate (U2 & U3 = 7411). Gates 2 & 3 on U3 are left unused.',
           chips: mux4Chips,
           switches: [
             { id: 'S1', label: 'S1' }, { id: 'S0', label: 'S0' },
@@ -763,17 +764,17 @@
           nets: standardPowerNets(mux4Chips).concat([
             {
               id: 'in-S0', name: 'Select S0', colorType: 'input', switchId: 'S0', signalKey: 'S0',
-              fromText: 'Switch S0', toText: 'U1.1, U2.5, U2.13',
-              pins: [{ ref: 'U1', pin: 1 }, { ref: 'U2', pin: 5 }, { ref: 'U2', pin: 13 }]
+              fromText: 'Switch S0', toText: 'U1.1, U2.4, U3.2',
+              pins: [{ ref: 'U1', pin: 1 }, { ref: 'U2', pin: 4 }, { ref: 'U3', pin: 2 }]
             },
             {
               id: 'in-S1', name: 'Select S1', colorType: 'input', switchId: 'S1', signalKey: 'S1',
-              fromText: 'Switch S1', toText: 'U1.3, U2.9, U2.12',
-              pins: [{ ref: 'U1', pin: 3 }, { ref: 'U2', pin: 9 }, { ref: 'U2', pin: 12 }]
+              fromText: 'Switch S1', toText: 'U1.3, U2.9, U3.1',
+              pins: [{ ref: 'U1', pin: 3 }, { ref: 'U2', pin: 9 }, { ref: 'U3', pin: 1 }]
             },
-            { id: 'in-I0', name: 'Data I0', colorType: 'input', switchId: 'I0', signalKey: 'I0', fromText: 'Switch I0', toText: 'U3.2', pins: [{ ref: 'U3', pin: 2 }] },
-            { id: 'in-I1', name: 'Data I1', colorType: 'input', switchId: 'I1', signalKey: 'I1', fromText: 'Switch I1', toText: 'U3.5', pins: [{ ref: 'U3', pin: 5 }] },
-            { id: 'in-I2', name: 'Data I2', colorType: 'input', switchId: 'I2', signalKey: 'I2', fromText: 'Switch I2', toText: 'U3.10', pins: [{ ref: 'U3', pin: 10 }] },
+            { id: 'in-I0', name: 'Data I0', colorType: 'input', switchId: 'I0', signalKey: 'I0', fromText: 'Switch I0', toText: 'U2.13', pins: [{ ref: 'U2', pin: 13 }] },
+            { id: 'in-I1', name: 'Data I1', colorType: 'input', switchId: 'I1', signalKey: 'I1', fromText: 'Switch I1', toText: 'U2.5', pins: [{ ref: 'U2', pin: 5 }] },
+            { id: 'in-I2', name: 'Data I2', colorType: 'input', switchId: 'I2', signalKey: 'I2', fromText: 'Switch I2', toText: 'U2.11', pins: [{ ref: 'U2', pin: 11 }] },
             { id: 'in-I3', name: 'Data I3', colorType: 'input', switchId: 'I3', signalKey: 'I3', fromText: 'Switch I3', toText: 'U3.13', pins: [{ ref: 'U3', pin: 13 }] },
             {
               id: 'n-s0not', name: "S0' (U1.2 → U2.2, U2.10)", colorType: 'inter', signalKey: 's0not',
@@ -781,41 +782,25 @@
               fromPin: { ref: 'U1', pin: 2 }, toPins: [{ ref: 'U2', pin: 2 }, { ref: 'U2', pin: 10 }]
             },
             {
-              id: 'n-s1not', name: "S1' (U1.4 → U2.1, U2.4)", colorType: 'inter', signalKey: 's1not',
-              fromText: 'U1.4', toText: 'U2.1, U2.4',
-              fromPin: { ref: 'U1', pin: 4 }, toPins: [{ ref: 'U2', pin: 1 }, { ref: 'U2', pin: 4 }]
+              id: 'n-s1not', name: "S1' (U1.4 → U2.1, U2.3)", colorType: 'inter', signalKey: 's1not',
+              fromText: 'U1.4', toText: 'U2.1, U2.3',
+              fromPin: { ref: 'U1', pin: 4 }, toPins: [{ ref: 'U2', pin: 1 }, { ref: 'U2', pin: 3 }]
             },
             {
-              id: 'n-d0', name: "D0 = S1'·S0' (U2.3 → U3.1)", colorType: 'inter', signalKey: 'd0',
-              fromText: 'U2.3', toText: 'U3.1', fromPin: { ref: 'U2', pin: 3 }, toPins: [{ ref: 'U3', pin: 1 }]
+              id: 'n-t0', name: "T0 = S1'·S0'·I0 (U2.12 → U4.1)", colorType: 'inter', signalKey: 't0',
+              fromText: 'U2.12', toText: 'U4.1', fromPin: { ref: 'U2', pin: 12 }, toPins: [{ ref: 'U4', pin: 1 }]
             },
             {
-              id: 'n-d1', name: "D1 = S1'·S0 (U2.6 → U3.4)", colorType: 'inter', signalKey: 'd1',
-              fromText: 'U2.6', toText: 'U3.4', fromPin: { ref: 'U2', pin: 6 }, toPins: [{ ref: 'U3', pin: 4 }]
+              id: 'n-t1', name: "T1 = S1'·S0·I1 (U2.6 → U4.2)", colorType: 'inter', signalKey: 't1',
+              fromText: 'U2.6', toText: 'U4.2', fromPin: { ref: 'U2', pin: 6 }, toPins: [{ ref: 'U4', pin: 2 }]
             },
             {
-              id: 'n-d2', name: "D2 = S1·S0' (U2.8 → U3.9)", colorType: 'inter', signalKey: 'd2',
-              fromText: 'U2.8', toText: 'U3.9', fromPin: { ref: 'U2', pin: 8 }, toPins: [{ ref: 'U3', pin: 9 }]
+              id: 'n-t2', name: "T2 = S1·S0'·I2 (U2.8 → U4.4)", colorType: 'inter', signalKey: 't2',
+              fromText: 'U2.8', toText: 'U4.4', fromPin: { ref: 'U2', pin: 8 }, toPins: [{ ref: 'U4', pin: 4 }]
             },
             {
-              id: 'n-d3', name: 'D3 = S1·S0 (U2.11 → U3.12)', colorType: 'inter', signalKey: 'd3',
-              fromText: 'U2.11', toText: 'U3.12', fromPin: { ref: 'U2', pin: 11 }, toPins: [{ ref: 'U3', pin: 12 }]
-            },
-            {
-              id: 'n-t0', name: 'T0 = D0·I0 (U3.3 → U4.1)', colorType: 'inter', signalKey: 't0',
-              fromText: 'U3.3', toText: 'U4.1', fromPin: { ref: 'U3', pin: 3 }, toPins: [{ ref: 'U4', pin: 1 }]
-            },
-            {
-              id: 'n-t1', name: 'T1 = D1·I1 (U3.6 → U4.2)', colorType: 'inter', signalKey: 't1',
-              fromText: 'U3.6', toText: 'U4.2', fromPin: { ref: 'U3', pin: 6 }, toPins: [{ ref: 'U4', pin: 2 }]
-            },
-            {
-              id: 'n-t2', name: 'T2 = D2·I2 (U3.8 → U4.4)', colorType: 'inter', signalKey: 't2',
-              fromText: 'U3.8', toText: 'U4.4', fromPin: { ref: 'U3', pin: 8 }, toPins: [{ ref: 'U4', pin: 4 }]
-            },
-            {
-              id: 'n-t3', name: 'T3 = D3·I3 (U3.11 → U4.5)', colorType: 'inter', signalKey: 't3',
-              fromText: 'U3.11', toText: 'U4.5', fromPin: { ref: 'U3', pin: 11 }, toPins: [{ ref: 'U4', pin: 5 }]
+              id: 'n-t3', name: 'T3 = S1·S0·I3 (U3.12 → U4.5)', colorType: 'inter', signalKey: 't3',
+              fromText: 'U3.12', toText: 'U4.5', fromPin: { ref: 'U3', pin: 12 }, toPins: [{ ref: 'U4', pin: 5 }]
             },
             {
               id: 'n-or01', name: 'T0 + T1 (U4.3 → U4.9)', colorType: 'inter', signalKey: 'or01',
@@ -844,20 +829,15 @@
             var i3 = gi.I3 ? 1 : 0;
             var s0not = s0 ? 0 : 1;
             var s1not = s1 ? 0 : 1;
-            var d0 = s1not & s0not;
-            var d1 = s1not & s0;
-            var d2 = s1 & s0not;
-            var d3 = s1 & s0;
-            var t0 = d0 & i0;
-            var t1 = d1 & i1;
-            var t2 = d2 & i2;
-            var t3 = d3 & i3;
+            var t0 = s1not & s0not & i0;
+            var t1 = s1not & s0 & i1;
+            var t2 = s1 & s0not & i2;
+            var t3 = s1 & s0 & i3;
             var or01 = (t0 | t1) ? 1 : 0;
             var or23 = (t2 | t3) ? 1 : 0;
             return {
               S0: s0, S1: s1, I0: i0, I1: i1, I2: i2, I3: i3,
               s0not: s0not, s1not: s1not,
-              d0: d0, d1: d1, d2: d2, d3: d3,
               t0: t0, t1: t1, t2: t2, t3: t3,
               or01: or01, or23: or23, Y: (or01 | or23) ? 1 : 0
             };

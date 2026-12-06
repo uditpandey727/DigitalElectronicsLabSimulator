@@ -352,79 +352,69 @@
   function buildMux4x1Spec() {
     return {
       id: 'exp8-mux-4x1',
-      title: '4×1 Multiplexer (U1=7404, U2=7408, U3=7408, U4=7432)',
+      title: '4×1 Multiplexer (U1=7404, U2=7411, U3=7411, U4=7432)',
       expression: "Y = S1̅·S0̅·I0 + S1̅·S0·I1 + S1·S0̅·I2 + S1·S0·I3",
-      width: 1008,
-      height: 566,
+      width: 928,
+      height: 552,
       inputs: [
-        { id: 'I0', label: 'I0', pinLabel: 'U3.2', x: 64, y: 24, defaultValue: 1 },
-        { id: 'I1', label: 'I1', pinLabel: 'U3.5', x: 64, y: 118, defaultValue: 0 },
-        { id: 'I2', label: 'I2', pinLabel: 'U3.10', x: 64, y: 212, defaultValue: 1 },
-        { id: 'I3', label: 'I3', pinLabel: 'U3.13', x: 64, y: 306, defaultValue: 0 },
-        { id: 'S1', label: 'S1', pinLabel: 'MSB (U1.3)', x: 64, y: 446, defaultValue: 0 },
-        { id: 'S0', label: 'S0', pinLabel: 'LSB (U1.1)', x: 64, y: 516, defaultValue: 0 }
+        { id: 'I0', label: 'I0', pinLabel: 'U2.13', x: 64, y: 68, defaultValue: 1 },
+        { id: 'I1', label: 'I1', pinLabel: 'U2.5', x: 64, y: 154, defaultValue: 0 },
+        { id: 'I2', label: 'I2', pinLabel: 'U2.11', x: 64, y: 240, defaultValue: 1 },
+        { id: 'I3', label: 'I3', pinLabel: 'U3.13', x: 64, y: 326, defaultValue: 0 },
+        { id: 'S1', label: 'S1', pinLabel: 'MSB (U1.3)', x: 64, y: 412, defaultValue: 0 },
+        { id: 'S0', label: 'S0', pinLabel: 'LSB (U1.1)', x: 64, y: 492, defaultValue: 0 }
       ],
       gates: [
-        { id: 'gNotS1', type: 'NOT', caption: 'U1 7404 (3→4)', x: 122, y: 416, scale: 1, in1: 'S1' },
-        { id: 'gNotS0', type: 'NOT', caption: 'U1 7404 (1→2)', x: 122, y: 486, scale: 1, in1: 'S0' },
-        // U2 Select Decoder (7408)
-        { id: 'gD0', type: 'AND', caption: 'U2 D0 (1,2→3)', x: 336, y: 56, scale: 1, in1: 'gNotS1', in2: 'gNotS0', selectedWhen: function (v) { return !v.S1 && !v.S0; } },
-        { id: 'gD1', type: 'AND', caption: 'U2 D1 (4,5→6)', x: 336, y: 150, scale: 1, in1: 'gNotS1', in2: 'S0', selectedWhen: function (v) { return !v.S1 && !!v.S0; } },
-        { id: 'gD2', type: 'AND', caption: 'U2 D2 (9,10→8)', x: 336, y: 244, scale: 1, in1: 'S1', in2: 'gNotS0', selectedWhen: function (v) { return !!v.S1 && !v.S0; } },
-        { id: 'gD3', type: 'AND', caption: 'U2 D3 (12,13→11)', x: 336, y: 338, scale: 1, in1: 'S1', in2: 'S0', selectedWhen: function (v) { return !!v.S1 && !!v.S0; } },
-        // U3 Data AND (7408)
-        { id: 'gT0', type: 'AND', caption: 'U3 T0 (1,2→3)', x: 490, y: 44, scale: 1, in1: 'I0', in2: 'gD0', selectedWhen: function (v) { return !v.S1 && !v.S0; } },
-        { id: 'gT1', type: 'AND', caption: 'U3 T1 (4,5→6)', x: 490, y: 138, scale: 1, in1: 'I1', in2: 'gD1', selectedWhen: function (v) { return !v.S1 && !!v.S0; } },
-        { id: 'gT2', type: 'AND', caption: 'U3 T2 (9,10→8)', x: 490, y: 232, scale: 1, in1: 'I2', in2: 'gD2', selectedWhen: function (v) { return !!v.S1 && !v.S0; } },
-        { id: 'gT3', type: 'AND', caption: 'U3 T3 (12,13→11)', x: 490, y: 326, scale: 1, in1: 'I3', in2: 'gD3', selectedWhen: function (v) { return !!v.S1 && !!v.S0; } },
+        { id: 'gNotS1', type: 'NOT', caption: 'U1 7404 (3→4)', x: 122, y: 382, scale: 1, in1: 'S1' },
+        { id: 'gNotS0', type: 'NOT', caption: 'U1 7404 (1→2)', x: 122, y: 462, scale: 1, in1: 'S0' },
+        // Four 3-input AND gates (U2 = 7411 G1..G3, U3 = 7411 G1)
+        { id: 'gT0', type: 'AND', caption: 'U2 7411 G1 (1,2,13→12)', x: 396, y: 22, scale: 1, inputs: ['gNotS1', 'gNotS0', 'I0'], selectedWhen: function (v) { return !v.S1 && !v.S0; } },
+        { id: 'gT1', type: 'AND', caption: 'U2 7411 G2 (3,4,5→6)', x: 396, y: 108, scale: 1, inputs: ['gNotS1', 'S0', 'I1'], selectedWhen: function (v) { return !v.S1 && !!v.S0; } },
+        { id: 'gT2', type: 'AND', caption: 'U2 7411 G3 (9,10,11→8)', x: 396, y: 194, scale: 1, inputs: ['S1', 'gNotS0', 'I2'], selectedWhen: function (v) { return !!v.S1 && !v.S0; } },
+        { id: 'gT3', type: 'AND', caption: 'U3 7411 G1 (1,2,13→12)', x: 396, y: 280, scale: 1, inputs: ['S1', 'S0', 'I3'], selectedWhen: function (v) { return !!v.S1 && !!v.S0; } },
         // U4 OR Tree (7432)
-        { id: 'gOr1', type: 'OR', caption: 'U4 (1,2→3)', x: 640, y: 100, scale: 1, in1: 'gT0', in2: 'gT1', selectedWhen: function (v) { return !v.S1; } },
-        { id: 'gOr2', type: 'OR', caption: 'U4 (4,5→6)', x: 640, y: 288, scale: 1, in1: 'gT2', in2: 'gT3', selectedWhen: function (v) { return !!v.S1; } },
-        { id: 'gOr3', type: 'OR', caption: 'U4 (9,10→8)', x: 786, y: 194, scale: 1, in1: 'gOr1', in2: 'gOr2', selectedWhen: function () { return true; } }
+        { id: 'gOr1', type: 'OR', caption: 'U4 7432 (1,2→3)', x: 556, y: 65, scale: 1, in1: 'gT0', in2: 'gT1', selectedWhen: function (v) { return !v.S1; } },
+        { id: 'gOr2', type: 'OR', caption: 'U4 7432 (4,5→6)', x: 556, y: 237, scale: 1, in1: 'gT2', in2: 'gT3', selectedWhen: function (v) { return !!v.S1; } },
+        { id: 'gOr3', type: 'OR', caption: 'U4 7432 (9,10→8)', x: 706, y: 151, scale: 1, in1: 'gOr1', in2: 'gOr2', selectedWhen: function () { return true; } }
       ],
       outputs: [
-        { id: 'Y', label: 'Y', pinLabel: 'U4.8', source: 'gOr3', x: 944, y: 224 }
+        { id: 'Y', label: 'Y', pinLabel: 'U4.8', source: 'gOr3', x: 864, y: 181 }
       ],
       junctions: [
-        { signal: 'S1', x: 98, y: 446 },
-        { signal: 'S0', x: 98, y: 516 },
-        { signal: 'gNotS1', x: 240, y: 168 },
-        { signal: 'S1', x: 264, y: 356 },
-        { signal: 'gNotS0', x: 288, y: 286 },
-        { signal: 'S0', x: 312, y: 380 }
+        { signal: 'S1', x: 98, y: 412 },
+        { signal: 'S0', x: 98, y: 492 },
+        { signal: 'gNotS1', x: 248, y: 122 },
+        { signal: 'S1', x: 276, y: 294 },
+        { signal: 'gNotS0', x: 304, y: 224 },
+        { signal: 'S0', x: 332, y: 310 }
       ],
       wires: [
-        // Data inputs above U2 directly into U3.in1
-        { signal: 'I0', points: [[88, 24], [468, 24], [468, 62], [490, 62]] },
-        { signal: 'I1', points: [[88, 118], [468, 118], [468, 156], [490, 156]] },
-        { signal: 'I2', points: [[88, 212], [468, 212], [468, 250], [490, 250]] },
-        { signal: 'I3', points: [[88, 306], [468, 306], [468, 344], [490, 344]] },
+        // Data inputs directly into in3 (pin 3rd input) of 7411 gates
+        { signal: 'I0', points: [[88, 68], [396, 68]] },
+        { signal: 'I1', points: [[88, 154], [396, 154]] },
+        { signal: 'I2', points: [[88, 240], [396, 240]] },
+        { signal: 'I3', points: [[88, 326], [396, 326]] },
         // S1 & S1' buses
-        { signal: 'S1', points: [[88, 446], [122, 446]] },
-        { signal: 'S1', points: [[98, 446], [98, 480], [264, 480], [264, 262], [336, 262]] },
-        { signal: 'S1', points: [[264, 356], [336, 356]] },
-        { signal: 'gNotS1', points: [[218, 446], [240, 446], [240, 74], [336, 74]] },
-        { signal: 'gNotS1', points: [[240, 168], [336, 168]] },
+        { signal: 'S1', points: [[88, 412], [122, 412]] },
+        { signal: 'S1', points: [[98, 412], [98, 448], [276, 448], [276, 208], [396, 208]] },
+        { signal: 'S1', points: [[276, 294], [396, 294]] },
+        { signal: 'gNotS1', points: [[218, 412], [248, 412], [248, 36], [396, 36]] },
+        { signal: 'gNotS1', points: [[248, 122], [396, 122]] },
         // S0 & S0' buses
-        { signal: 'S0', points: [[88, 516], [122, 516]] },
-        { signal: 'S0', points: [[98, 516], [98, 548], [312, 548], [312, 192], [336, 192]] },
-        { signal: 'S0', points: [[312, 380], [336, 380]] },
-        { signal: 'gNotS0', points: [[218, 516], [288, 516], [288, 98], [336, 98]] },
-        { signal: 'gNotS0', points: [[288, 286], [336, 286]] },
-        // U2 D0..D3 -> U3.in2
-        { signal: 'gD0', points: [[432, 86], [490, 86]] },
-        { signal: 'gD1', points: [[432, 180], [490, 180]] },
-        { signal: 'gD2', points: [[432, 274], [490, 274]] },
-        { signal: 'gD3', points: [[432, 368], [490, 368]] },
-        // U3 T0..T3 -> U4 OR1, OR2
-        { signal: 'gT0', points: [[586, 74], [614, 74], [614, 118], [640, 118]] },
-        { signal: 'gT1', points: [[586, 168], [614, 168], [614, 142], [640, 142]] },
-        { signal: 'gT2', points: [[586, 262], [614, 262], [614, 306], [640, 306]] },
-        { signal: 'gT3', points: [[586, 356], [614, 356], [614, 330], [640, 330]] },
+        { signal: 'S0', points: [[88, 492], [122, 492]] },
+        { signal: 'S0', points: [[98, 492], [98, 530], [332, 530], [332, 138], [396, 138]] },
+        { signal: 'S0', points: [[332, 310], [396, 310]] },
+        { signal: 'gNotS0', points: [[218, 492], [304, 492], [304, 52], [396, 52]] },
+        { signal: 'gNotS0', points: [[304, 224], [396, 224]] },
+        // U2/U3 T0..T3 -> U4 OR1, OR2
+        { signal: 'gT0', points: [[492, 52], [524, 52], [524, 83], [556, 83]] },
+        { signal: 'gT1', points: [[492, 138], [524, 138], [524, 107], [556, 107]] },
+        { signal: 'gT2', points: [[492, 224], [524, 224], [524, 255], [556, 255]] },
+        { signal: 'gT3', points: [[492, 310], [524, 310], [524, 279], [556, 279]] },
         // U4 OR1, OR2 -> OR3 -> Y
-        { signal: 'gOr1', points: [[736, 130], [762, 130], [762, 212], [786, 212]] },
-        { signal: 'gOr2', points: [[736, 318], [762, 318], [762, 236], [786, 236]] },
-        { signal: 'gOr3', points: [[882, 224], [918, 224]] }
+        { signal: 'gOr1', points: [[652, 95], [678, 95], [678, 169], [706, 169]] },
+        { signal: 'gOr2', points: [[652, 267], [678, 267], [678, 193], [706, 193]] },
+        { signal: 'gOr3', points: [[802, 181], [838, 181]] }
       ]
     };
   }

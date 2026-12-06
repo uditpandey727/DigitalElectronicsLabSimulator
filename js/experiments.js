@@ -79,7 +79,7 @@
     {
       id: 1,
       kind: 'basic',
-      sidebarSub: 'Ready · 6 Gates · 6 ICs',
+      sidebarSub: '6 Gates · 6 ICs',
       code: 'EXP 01',
       title: 'Basic Logic Gates & ICs',
       shortTitle: 'Basic Logic Gates',
@@ -200,7 +200,7 @@
       kind: 'universal',
       universalIc: '7400',
       universalGate: 'NAND',
-      sidebarSub: 'Ready · NAND Only (7400)',
+      sidebarSub: 'NAND Only (7400)',
       code: 'EXP 02',
       title: 'Basic Gates Using Only NAND (IC 7400)',
       shortTitle: 'Gates via NAND (7400)',
@@ -355,7 +355,7 @@
       kind: 'universal',
       universalIc: '7402',
       universalGate: 'NOR',
-      sidebarSub: 'Ready · NOR Only (7402)',
+      sidebarSub: 'NOR Only (7402)',
       code: 'EXP 03',
       title: 'Basic Gates Using Only NOR (IC 7402)',
       shortTitle: 'Gates via NOR (7402)',
@@ -507,7 +507,7 @@
     {
       id: 4,
       kind: 'combinational',
-      sidebarSub: 'Ready · Half & Full Adder',
+      sidebarSub: ' Half & Full Adder',
       code: 'EXP 04',
       title: 'Half Adder & Full Adder',
       shortTitle: 'Half & Full Adder',
@@ -642,7 +642,7 @@
     {
       id: 5,
       kind: 'combinational',
-      sidebarSub: 'Ready · Half & Full Subtractor',
+      sidebarSub: 'Half & Full Subtractor',
       code: 'EXP 05',
       title: 'Half Subtractor & Full Subtractor',
       shortTitle: 'Half & Full Subtractor',
@@ -777,7 +777,7 @@
     {
       id: 6,
       kind: 'adder4',
-      sidebarSub: 'Ready · 4-Bit Adder (7483)',
+      sidebarSub: ' 4-Bit Adder (7483)',
       code: 'EXP 06',
       title: '4-Bit Parallel Binary Adder (IC 7483)',
       shortTitle: '4-Bit Parallel Adder',
@@ -837,7 +837,7 @@
     {
       id: 7,
       kind: 'addsub4',
-      sidebarSub: 'Ready · Adder/Subtractor (7483+7486)',
+      sidebarSub: 'Adder/Subtractor (7483+7486)',
       code: 'EXP 07',
       title: '4-Bit Adder / Subtractor (IC 7483 + IC 7486)',
       shortTitle: '4-Bit Adder/Subtractor',
@@ -896,36 +896,36 @@
     {
       id: 8,
       kind: 'mux',
-      sidebarSub: 'Ready · 2:1 & 4:1 MUX (Gates)',
+      sidebarSub: '2:1 & 4:1 MUX (7411)',
       code: 'EXP 08',
-      title: '2×1 and 4×1 Multiplexer (Gate-Level: 7404, 7408, 7432)',
+      title: '2×1 and 4×1 Multiplexer (7404, 7411, 7432)',
       shortTitle: '2×1 & 4×1 Multiplexer',
-      subtitle: 'Build 2×1 and 4×1 multiplexers from basic logic gates (7404, 7408, 7432) and trace the decoded active path.',
+      subtitle: 'Build 2×1 and 4×1 multiplexers from gates, implementing the 4×1 MUX with triple 3-input AND ICs (7411), 7404, and 7432.',
       ready: true,
-      ics: ['7404', '7408', '7432'],
+      ics: ['7404', '7411', '7432'],
       aim: {
         objective:
-          'To design and verify 2×1 and 4×1 multiplexers using basic logic gates (IC 7404 NOT, IC 7408 AND, and IC 7432 OR).',
+          'To design and verify 2×1 and 4×1 multiplexers from logic gates, using triple 3-input AND gates (IC 7411 × 2), Hex NOT (IC 7404), and Quad OR (IC 7432) for the 4×1 MUX.',
         outcomes: [
           'Route a selected data input (I0–I1 or I0–I3) to output Y using select lines S or (S1, S0).',
-          'Verify Y = S̅·I0 + S·I1 (2×1) and the 2-stage decoded 4×1 equation Y = S1̅S0̅I0 + S1̅S0I1 + S1S0̅I2 + S1S0I3.',
-          'Trace decoded select lines D0–D3 (U2 = 7408), data-gated terms T0–T3 (U3 = 7408), and the 2-input OR tree (U4 = 7432).'
+          'Verify Y = S̅·I0 + S·I1 (2×1) and the 3-input minterm SOP expression Y = S1̅S0̅I0 + S1̅S0I1 + S1S0̅I2 + S1S0I3 (4×1) using U1=7404, U2=7411, U3=7411, U4=7432.',
+          'Trace active 3-input AND product terms T0–T3 and the OR tree (U4 = 7432) for all select combinations (00, 01, 10, 11).'
         ],
         apparatus: [
           { item: 'Digital IC Trainer Kit / Breadboard', spec: '+5V DC supply, toggle switches & LED + 330Ω resistor', qty: '1' },
           { item: 'IC 7404 (Hex NOT)', spec: '14-pin DIP (VCC = Pin 14, GND = Pin 7)', qty: '1' },
-          { item: 'IC 7408 (Quad 2-Input AND)', spec: '14-pin DIP (1 for 2×1 MUX, 2 for 4×1 MUX)', qty: '2' },
+          { item: 'IC 7411 (Triple 3-Input AND)', spec: '14-pin DIP (U2 & U3 for 4×1 MUX, VCC = Pin 14, GND = Pin 7)', qty: '2' },
           { item: 'IC 7432 (Quad 2-Input OR)', spec: '14-pin DIP (VCC = Pin 14, GND = Pin 7)', qty: '1' }
         ]
       },
       theory: {
         intro:
-          'A Multiplexer (MUX) is a data selector that routes one of 2ⁿ data inputs onto a single output line Y based on n select inputs. Using only 2-input ICs, a 4×1 MUX decodes the select bits first, gates each decoded line with its data input, and ORs all four terms.',
+          'A Multiplexer (MUX) is a data selector that routes one of 2ⁿ data inputs onto a single output line Y based on n select inputs. In a 4×1 MUX, each product term needs a 3-input AND gate (IC 7411) combining two select literals and one data bit before ORing on IC 7432.',
         cards: [
-          { title: '2×1 MUX (Gate-Level)', expr: 'Y = S̅·I0 + S·I1', desc: 'When S = 0, upper AND (7408) passes I0; when S = 1, lower AND passes I1 into OR (7432).' },
-          { title: '4×1 MUX Equation', expr: 'Y = S1̅S0̅I0 + S1̅S0I1 + S1S0̅I2 + S1S0I3', desc: 'Select (S1, S0) = 00, 01, 10, 11 enables exactly one minterm Dk and passes Ik through to Y.' },
-          { title: 'Stage 1 & 2: Select Decode (U1 + U2)', expr: 'D0=S1̅S0̅, D1=S1̅S0, D2=S1S0̅, D3=S1S0', desc: 'U1 (7404) inverts S0 (Pin 1→2) and S1 (Pin 3→4); U2 (7408) generates the four active-HIGH select lines D0–D3.' },
-          { title: 'Stage 3: Data AND & OR Tree (U3 + U4)', expr: 'Tk = Dk · Ik,  Y = (T0+T1) + (T2+T3)', desc: 'U3 (7408) multiplies each Dk with Ik, and 3 gates of U4 (7432) combine T0–T3 to output Y at Pin 8.' }
+          { title: '2×1 MUX (Gate-Level)', expr: 'Y = S̅·I0 + S·I1', desc: 'When S = 0, upper AND passes I0; when S = 1, lower AND passes I1 into the 7432 OR gate.' },
+          { title: '4×1 MUX Expression', expr: 'Y = S1̅S0̅I0 + S1̅S0I1 + S1S0̅I2 + S1S0I3', desc: 'Select (S1, S0) = 00, 01, 10, 11 enables exactly one 3-input AND gate (T0–T3), passing its Ik directly to Y.' },
+          { title: 'Stage 1 & 2: NOT + 3-Input ANDs (U1, U2, U3)', expr: 'T0=S1̅S0̅I0, T1=S1̅S0I1, T2=S1S0̅I2, T3=S1S0I3', desc: 'U1 (7404) gives S0̅ (Pin 2) & S1̅ (Pin 4). U2 (7411) builds T0 (U2.12), T1 (U2.6), T2 (U2.8); U3 (7411) Gate 1 builds T3 (U3.12) while its other two gates stay unused.' },
+          { title: 'Stage 3: 4-Term OR Tree (U4 = 7432)', expr: 'Y = (T0 + T1) + (T2 + T3)', desc: 'U4 gates combine U2.12+U2.6 → U4.3 and U2.8+U3.12 → U4.6, then U4.9+U4.10 outputs Y at U4.8.' }
         ]
       },
       wiringByMode: {
@@ -940,31 +940,31 @@
           ]
         },
         gate4x1: {
-          label: 'Gate-Level 4×1 MUX (U1=7404, U2=7408, U3=7408, U4=7432)',
-          ics: 'U1=7404, U2=7408, U3=7408, U4=7432',
+          label: 'Gate-Level 4×1 MUX (U1=7404, U2=7411, U3=7411, U4=7432)',
+          ics: 'U1=7404, U2=7411, U3=7411, U4=7432',
           steps: [
-            { title: 'Power FIRST on all 4 ICs', detail: 'Connect pin 14 to +5V and pin 7 to GND on U1 (7404), U2 (7408), U3 (7408), and U4 (7432).' },
-            { title: 'Wire Select Switches & U1 Inverters', detail: 'Connect S0 → U1.1, U2.5, U2.13 (U1.2 = S0̅) and S1 → U1.3, U2.9, U2.12 (U1.4 = S1̅). Wire data switches I0→U3.2, I1→U3.5, I2→U3.10, I3→U3.13.' },
-            { title: 'Wire Select Decoder U2 (7408) → D0–D3', detail: 'Connect U1.4→U2.1, U1.2→U2.2 (D0 at U2.3); U1.4→U2.4 (D1 at U2.6); U1.2→U2.10 (D2 at U2.8); and D3 comes from U2.11.' },
-            { title: 'Wire Data ANDs U3 (7408) & OR Tree U4 (7432) → Output Y', detail: 'Connect U2.3→U3.1, U2.6→U3.4, U2.8→U3.9, U2.11→U3.12. Wire T0..T3 (U3.3→U4.1, U3.6→U4.2, U3.8→U4.4, U3.11→U4.5), jumper U4.3→U4.9 and U4.6→U4.10, and connect U4.8 (Y) → LED Y via 330Ω to GND.' }
+            { title: 'Power FIRST on U1, U2, U3 & U4', detail: 'Connect pin 14 (+5V VCC) and pin 7 (GND) on U1 (7404), U2 (7411), U3 (7411), and U4 (7432).' },
+            { title: 'Wire Select Switches, Data Switches & U1 Inverters', detail: 'Connect S0 → U1.1, U2.4, U3.2 (so U1.2 = S0̅) and S1 → U1.3, U2.9, U3.1 (so U1.4 = S1̅). Wire data switches I0 → U2.13, I1 → U2.5, I2 → U2.11, and I3 → U3.13.' },
+            { title: 'Wire 3-Input AND Gates U2 & U3 (7411)', detail: 'Connect U1.4 (S1̅) → U2.1, U2.3 and U1.2 (S0̅) → U2.2, U2.10. Outputs are T0 at U2.12, T1 at U2.6, T2 at U2.8, and T3 at U3.12 (leave U3 gates 2 & 3 unused).' },
+            { title: 'Wire OR Tree U4 (7432) & Output LED Y', detail: 'Connect U2.12→U4.1 & U2.6→U4.2 (U4.3), U2.8→U4.4 & U3.12→U4.5 (U4.6), jumper U4.3→U4.9 & U4.6→U4.10, and connect U4.8 (Y) → LED Y via 330Ω resistor to GND.' }
           ]
         }
       },
       viva: [
-        { q: 'Why is a Multiplexer called a "data selector" or parallel-to-serial converter?', a: 'Because it selects one of many parallel input lines using select bits and routes that single bit to one output line Y.' },
-        { q: 'How many select lines are needed for a 4×1 and a 16×1 Multiplexer?', a: '2 select lines for 4×1 (2² = 4) and 4 select lines for 16×1 (2⁴ = 16).' },
-        { q: 'How many 2-input AND (7408) and OR (7432) ICs are needed to build this 4×1 MUX?', a: 'Two 7408 ICs (U2 for the 4 select-decoder terms D0–D3 and U3 for gating I0–I3 into T0–T3), one 7404 IC (U1 for S0̅, S1̅), and one 7432 IC (U4 using 3 OR gates).' },
-        { q: 'Why do we decode selects S1, S0 into D0–D3 before ANDing with I0–I3?', a: 'IC 7408 only has 2-input AND gates; breaking each 3-input term (Dk · Ik) into U2 (select decode) followed by U3 (data gate) matches 2-input hardware cleanly.' },
-        { q: 'When (S1, S0) = 10, which intermediate signals go HIGH?', a: 'Only D2 (U2.8) goes HIGH (D0 = D1 = D3 = 0), so T0 = T1 = T3 = 0 and T2 = I2, making Y = I2.' },
-        { q: 'On U4 (7432), which three gates combine T0–T3 to form Y?', a: 'Gate 1 (U4.1, U4.2 → U4.3 = T0 + T1), Gate 2 (U4.4, U4.5 → U4.6 = T2 + T3), and Gate 3 (U4.9, U4.10 → U4.8 = Y).' },
-        { q: 'What happens if the select decoder stage U2 has I0 = 1, I1 = 0, I2 = 1, I3 = 0 and (S1, S0) = 01?', a: 'D1 = 1 selects I1 = 0, so T1 = 0 and output Y = 0 even though I0 and I2 are 1.' },
-        { q: 'Can a 4×1 MUX implement any 3-variable Boolean function without extra gates?', a: 'Yes—apply two variables to S1, S0 and tie each data input I0–I3 to 0, 1, C, or C̅ (if C̅ is available) to implement any 3-variable truth table.' }
+        { q: 'What does a Multiplexer (MUX) do?', a: 'A Multiplexer acts as a digital data selector: it uses select lines to pick one of 2ⁿ parallel data inputs and route that single bit to one output line Y.' },
+        { q: 'Why is a 3-input AND gate (IC 7411) needed in the 4×1 MUX circuit?', a: 'Each product term (S1̅S0̅I0, S1̅S0I1, S1S0̅I2, S1S0I3) multiplies three signals together: S1 or S1̅, S0 or S0̅, and its data input Ik. A 3-input AND gate (7411) computes each term in a single gate.' },
+        { q: 'How many select lines would an 8×1 MUX need?', a: '3 select lines (S2, S1, S0), since 2³ = 8 data inputs require a 3-bit binary address.' },
+        { q: 'Why does the 4×1 MUX require TWO IC 7411 chips (U2 and U3)?', a: 'Each IC 7411 provides three 3-input AND gates, while our 4×1 MUX needs four 3-input AND gates (T0–T2 on U2, T3 on U3 Gate 1, leaving U3 gates 2 and 3 unused).' },
+        { q: 'Trace which gate is active and how I2 reaches Y when (S1, S0) = 10.', a: 'U2 Gate 3 (pins 9=S1=1, 10=S0̅=1, 11=I2) outputs T2 = I2 at U2.8 (while T0=T1=T3=0), passing through U4.4 → U4.6 → U4.10 → U4.8 (Y = I2).' },
+        { q: 'How are the four product terms T0–T3 combined on U4 (IC 7432)?', a: 'Two 2-input OR gates form U4.3 = T0 + T1 and U4.6 = T2 + T3, and a third OR gate combines U4.9 + U4.10 → Y at U4.8.' },
+        { q: 'On IC 7411, why is Gate 1 input 1C on Pin 13 instead of Pin 3?', a: 'Gate 1 spans the corner across power/pins: 1A=Pin 1, 1B=Pin 2, 1C=Pin 13, and 1Y=Pin 12 (so Pin 13 sits next to VCC Pin 14).' },
+        { q: 'How can a 4×1 MUX implement a 3-variable Boolean function without extra gates?', a: 'Connect two variables to S1, S0 and tie each data input I0–I3 to 0, 1, C, or C̅ according to the function’s truth-table pairs.' }
       ]
     },
     {
       id: 9,
       kind: 'counter4017',
-      sidebarSub: 'Ready · Decade Counter (4017)',
+      sidebarSub: 'Decade Counter (4017)',
       code: 'EXP 09',
       title: 'Decade / Johnson Counter (IC 4017)',
       shortTitle: 'Decade Counter (4017)',
@@ -1020,7 +1020,7 @@
     {
       id: 10,
       kind: 'decoder2x4',
-      sidebarSub: 'Ready · 2×4 Decoder (7404+7411)',
+      sidebarSub: '2×4 Decoder (7404+7411)',
       code: 'EXP 10',
       title: '2×4 Line Decoder (ICs 7404 & 7411 × 2)',
       shortTitle: '2×4 Line Decoder',
