@@ -25,36 +25,28 @@
       6: 'ic7483',
       7: 'addsub',
       8: 'gate2x1',
-      9: 'ic7490',
-      10: 'ic74139'
+      9: 'ic4017',
+      10: 'dec7411'
     },
     circuitInputs: { A: 0, B: 0, Cin: 0, Bin: 0 },
     adder4: { A: 9, B: 7, C0: 0, inspectStage: 1 },
     addsub4: { A: 9, B: 5, M: 1 },
     mux: {
       size: '2x1',
-      mode: 'gates',
-      icInputs: {
-        strobe74157: 0, sel74157: 0, a74157: 1, b74157: 0,
-        g74153: 0, b74153: 0, a74153: 0, c0: 1, c1: 0, c2: 1, c3: 0
-      },
       gateInputs: { I0: 0, I1: 1, I2: 1, I3: 0, S: 0, S1: 0, S0: 0 }
     },
-    counter90: {
+    counter4017: {
       count: 0,
-      r01: 0,
-      r02: 0,
-      r91: 0,
-      r92: 0,
+      clkInhibit: 0,
+      reset: 0,
       autoRun: false,
       speedMs: 700,
-      history: [{ val: 0, qd: 0, qc: 0, qb: 0, qa: 0, tag: '0' }]
+      history: [{ val: 0, co: 1, tag: '0' }]
     },
     decoder10: {
-      mode: 'ic74139',
-      E: 0,
-      B: 0,
-      A: 0
+      E: 1,
+      A1: 0,
+      A0: 0
     },
     checkedSteps: {},
     icMapKeyByExp: {},
@@ -313,7 +305,7 @@
       renderAddSub4TheoryTab(exp);
     } else if (exp.kind === 'mux') {
       renderMuxTheoryTab(exp);
-    } else if (exp.kind === 'counter7490') {
+    } else if (exp.kind === 'counter4017') {
       renderCounterTheoryTab(exp);
     } else if (exp.kind === 'decoder2x4') {
       renderDecoderTheoryTab(exp);
@@ -415,12 +407,12 @@
     var card = document.createElement('div');
     card.className = 'lab-card';
     card.innerHTML =
-      '<div class="lab-card-header"><h3 class="section-title">IC 7490 Internal ÷2 and ÷5 Architecture</h3><span class="section-tag">MOD-10 Decade Counter</span></div>' +
+      '<div class="lab-card-header"><h3 class="section-title">IC 4017 CMOS Decade (Johnson) Counter Architecture</h3><span class="section-tag">1-of-10 Decoded Outputs</span></div>' +
       '<p style="margin:0 0 14px;font-size:0.95rem">' +
       exp.theory.intro +
       '</p>' +
       '<div class="callout callout-green">' +
-      '<div class="callout-title">Key Wiring &amp; Reset Rules</div>' +
+      '<div class="callout-title">Key Operating, Reset &amp; CMOS Rules</div>' +
       '<ul style="margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:0.9rem">' +
       exp.theory.bullets
         .map(function (b) {
@@ -435,27 +427,23 @@
     var card = document.createElement('div');
     card.className = 'lab-card';
     card.innerHTML =
-      '<div class="lab-card-header"><h3 class="section-title">2×4 Decoder: Active-Low (74139) vs Active-High Gates</h3><span class="section-tag">Line Decoder</span></div>' +
+      '<div class="lab-card-header"><h3 class="section-title">2×4 Line Decoder (IC 7404 + 2 × IC 7411)</h3><span class="section-tag">Active-HIGH Minterms</span></div>' +
       '<p style="margin:0 0 14px;font-size:0.95rem">' +
       exp.theory.intro +
       '</p>' +
-      '<div class="tt-wrap"><table class="apparatus-table">' +
-      '<thead><tr><th>Feature</th><th>IC 74139 (Active-Low)</th><th>Gate-Level (4 AND + 2 NOT)</th></tr></thead>' +
-      '<tbody>' +
-      exp.theory.comparison
-        .map(function (row) {
-          return (
-            '<tr><td><strong>' +
-            row.aspect +
-            '</strong></td><td style="color:var(--accent-amber)">' +
-            row.ic74139 +
-            '</td><td style="color:var(--logic-high-bright)">' +
-            row.gates +
-            '</td></tr>'
-          );
+      '<div class="grid-2" style="margin-bottom:14px">' +
+      '<div class="theory-gate-card"><div style="font-weight:700">Y0 &amp; Y1 Equations (U2)</div><div class="expr-pill" style="text-align:center">Y0 = E·A1̅·A0̅ &nbsp;|&nbsp; Y1 = E·A1̅·A0</div><p style="margin:0;font-size:0.86rem;color:var(--text-secondary)">Y0 drives U2.12 and Y1 drives U2.6. When E = 0, both outputs are 0.</p></div>' +
+      '<div class="theory-gate-card"><div style="font-weight:700">Y2 (U2) &amp; Y3 (U3) Equations</div><div class="expr-pill" style="text-align:center">Y2 = E·A1·A0̅ &nbsp;|&nbsp; Y3 = E·A1·A0</div><p style="margin:0;font-size:0.86rem;color:var(--text-secondary)">Y2 drives U2.8 and Y3 drives U3.12. Unused gates on U3 are left empty.</p></div>' +
+      '</div>' +
+      '<div class="callout callout-green">' +
+      '<div class="callout-title">Key Design &amp; IC Pin Rules</div>' +
+      '<ul style="margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:0.9rem">' +
+      exp.theory.bullets
+        .map(function (b) {
+          return '<li>' + b + '</li>';
         })
         .join('') +
-      '</tbody></table></div>';
+      '</ul></div>';
     dom.tabPanel.appendChild(card);
   }
 
@@ -715,7 +703,7 @@
       renderAddSub4CircuitTab(exp);
     } else if (exp.kind === 'mux') {
       renderMuxCircuitTab(exp);
-    } else if (exp.kind === 'counter7490') {
+    } else if (exp.kind === 'counter4017') {
       renderCounterCircuitTab(exp);
     } else if (exp.kind === 'decoder2x4') {
       renderDecoderCircuitTab(exp);
@@ -1134,7 +1122,7 @@
       renderAddSub4TruthTableTab(exp);
     } else if (exp.kind === 'mux') {
       renderMuxTruthTableTab(exp);
-    } else if (exp.kind === 'counter7490') {
+    } else if (exp.kind === 'counter4017') {
       renderCounterTruthTableTab(exp);
     } else if (exp.kind === 'decoder2x4') {
       renderDecoderTruthTableTab(exp);
@@ -2050,20 +2038,20 @@
   }
 
   /* =========================================================
-     EXP 8: 2x1 & 4x1 MUX (Gate-Level + IC 74157 / 74153)
+     EXP 8: 2x1 & 4x1 MUX (Gate-Level: 7404, 7408, 7432)
      ========================================================= */
   function renderMuxCircuitTab(exp) {
     var selectorCard = document.createElement('div');
     selectorCard.className = 'lab-card';
     selectorCard.innerHTML =
-      '<div class="lab-card-header"><h3 class="section-title">Select MUX Type &amp; Implementation</h3>' +
-      '<span class="section-tag">Gate-Level Primary · IC Version Secondary</span></div>';
+      '<div class="lab-card-header"><h3 class="section-title">Select Multiplexer Size (Gate-Level)</h3>' +
+      '<span class="section-tag">ICs 7404, 7408 &amp; 7432 · Active Path Highlighted</span></div>';
 
     var sizeBar = document.createElement('div');
     sizeBar.className = 'selector-bar';
     [
       { id: '2x1', label: '2×1 MUX', code: 'S → I0, I1' },
-      { id: '4x1', label: '4×1 MUX', code: 'S1,S0 → I0..I3' }
+      { id: '4x1', label: '4×1 MUX', code: 'S1,S0 → U2 Decoder → U3 → U4' }
     ].forEach(function (sz) {
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -2076,49 +2064,9 @@
       sizeBar.appendChild(btn);
     });
     selectorCard.appendChild(sizeBar);
-
-    var modeRow = document.createElement('div');
-    modeRow.className = 'mode-switch-row';
-    var seg = document.createElement('div');
-    seg.className = 'segmented-toggle';
-
-    var btnGates = document.createElement('button');
-    btnGates.type = 'button';
-    btnGates.className = 'seg-btn' + (state.mux.mode === 'gates' ? ' is-active' : '');
-    btnGates.textContent = 'Gate-Level (7404 + 7408 + 7432)';
-    btnGates.addEventListener('click', function () {
-      state.mux.mode = 'gates';
-      renderTabPanel(exp);
-    });
-
-    var btnIc = document.createElement('button');
-    btnIc.type = 'button';
-    btnIc.className = 'seg-btn' + (state.mux.mode === 'ic' ? ' is-active-amber' : '');
-    btnIc.textContent = 'IC Version (' + (state.mux.size === '2x1' ? 'IC 74157' : 'IC 74153') + ')';
-    btnIc.addEventListener('click', function () {
-      state.mux.mode = 'ic';
-      renderTabPanel(exp);
-    });
-    seg.appendChild(btnGates);
-    seg.appendChild(btnIc);
-    modeRow.appendChild(seg);
-
-    var modeTag = document.createElement('span');
-    modeTag.className = 'mono';
-    modeTag.style.fontSize = '0.8rem';
-    modeTag.style.color = state.mux.mode === 'gates' ? 'var(--logic-high-bright)' : '#fbbf24';
-    modeTag.textContent = state.mux.mode === 'gates'
-      ? 'Primary: Built from NOT, AND & OR gates'
-      : 'Secondary IC Version: ' + (state.mux.size === '2x1' ? '74157 Quad 2:1' : '74153 Dual 4:1');
-    modeRow.appendChild(modeTag);
-    selectorCard.appendChild(modeRow);
     dom.tabPanel.appendChild(selectorCard);
 
-    if (state.mux.mode === 'gates') {
-      renderMuxGateView(exp);
-    } else {
-      renderMuxIcView(exp);
-    }
+    renderMuxGateView(exp);
   }
 
   function renderMuxGateView(exp) {
@@ -2127,8 +2075,8 @@
     wsCard.className = 'lab-card';
     wsCard.innerHTML =
       '<div class="lab-card-header"><h3 class="section-title">' +
-      (is2x1 ? '2×1 MUX (Gate-Level)' : '4×1 MUX (Gate-Level)') +
-      '</h3><span class="section-tag">Selected AND gate highlighted</span></div>';
+      (is2x1 ? '2×1 MUX (Gate-Level: 7404, 7408, 7432)' : '4×1 MUX (Gate-Level: U1=7404, U2=7408, U3=7408, U4=7432)') +
+      '</h3><span class="section-tag">Active Select Path Highlighted</span></div>';
 
     var pathBanner = document.createElement('div');
     pathBanner.className = 'callout callout-green';
@@ -2168,8 +2116,15 @@
       onSelectRow: function (row) {
         cCtrl.setInputs(row);
       },
-      hint: is2x1 ? 'Click any row or toggle S, I0, I1.' : '4×1 condensed view: output Y routes whichever input I0–I3 matches (S1, S0).'
+      hint: is2x1 ? 'Click any row or toggle S, I0, I1.' : 'Click a row to switch (S1, S0); toggle I0–I3 on the schematic to verify routing.'
     });
+
+    var mux4PinPaths = [
+      { dPin: 'U2.3', tPin: 'U3.3', orPin: 'U4.3', orLabel: 'U4.1' },
+      { dPin: 'U2.6', tPin: 'U3.6', orPin: 'U4.3', orLabel: 'U4.2' },
+      { dPin: 'U2.8', tPin: 'U3.8', orPin: 'U4.6', orLabel: 'U4.4' },
+      { dPin: 'U2.11', tPin: 'U3.11', orPin: 'U4.6', orLabel: 'U4.5' }
+    ];
 
     var cCtrl = Engine.mountCircuit(circuitMount, spec, {
       initialInputs: state.mux.gateInputs,
@@ -2180,19 +2135,27 @@
         var selIdx = is2x1 ? (vals.S ? 1 : 0) : ((vals.S1 << 1) | vals.S0);
         var selName = 'I' + selIdx;
         var selBit = vals[selName] ? 1 : 0;
-        pathBanner.innerHTML =
-          '<div class="callout-title">Active Data Path</div>' +
-          '<div class="mono" style="font-size:0.88rem">' +
-          (is2x1 ? 'Select S = ' + vals.S : 'Select (S1, S0) = (' + vals.S1 + ', ' + vals.S0 + ')') +
-          '  →  Routing <strong>' +
-          selName +
-          ' (' +
-          selBit +
-          ')</strong> through enabled AND gate to <strong>Y = ' +
-          selBit +
-          '</strong></div>';
+        if (is2x1) {
+          pathBanner.innerHTML =
+            '<div class="callout-title">Active Data Path</div>' +
+            '<div class="mono" style="font-size:0.88rem">Select S = ' +
+            vals.S +
+            ' → Routing <strong>' +
+            selName +
+            ' (' +
+            selBit +
+            ')</strong> through enabled AND gate to <strong>Y = ' +
+            selBit +
+            '</strong></div>';
+        } else {
+          var pInfo = mux4PinPaths[selIdx];
+          pathBanner.innerHTML =
+            '<div class="callout-title">Active Data Path — Select (S1, S0) = ' + vals.S1 + vals.S0 + '₂</div>' +
+            '<div class="mono" style="font-size:0.88rem">' +
+            'Decoded <strong>D' + selIdx + ' (' + pInfo.dPin + ') = 1</strong> → gates <strong>' + selName + ' = ' + selBit + '</strong> into <strong>T' + selIdx + ' (' + pInfo.tPin + ') = ' + selBit + '</strong> → OR (' + pInfo.orLabel + ' → ' + pInfo.orPin + ' → U4.8) → <strong>Y = ' + selBit + '</strong>' +
+            '</div>';
+        }
 
-        // Re-render condensed 4x1 table if I0..I3 changed
         if (!is2x1) {
           ttCtrl = Engine.mountTruthTable(tableWrap, {
             inputs: ttInputs,
@@ -2208,226 +2171,89 @@
     });
   }
 
-  function renderMuxIcView(exp) {
-    var svgEl = Engine.svgEl;
-    var is2x1 = state.mux.size === '2x1';
-    var icCode = is2x1 ? '74157' : '74153';
-    var st = state.mux.icInputs;
-
-    var card = document.createElement('div');
-    card.className = 'lab-card';
-    var head = document.createElement('div');
-    head.className = 'lab-card-header';
-    head.innerHTML =
-      '<h3 class="section-title">IC ' +
-      icCode +
-      ' — ' +
-      (is2x1 ? 'Quad 2:1 MUX (Channel 1)' : 'Dual 4:1 MUX (MUX 1)') +
-      '</h3>';
-    var jumpBtn = document.createElement('button');
-    jumpBtn.type = 'button';
-    jumpBtn.className = 'action-btn';
-    jumpBtn.textContent = 'Inspect IC ' + icCode + ' Pinout →';
-    jumpBtn.addEventListener('click', function () {
-      state.icCode = icCode;
-      state.tabId = 'pinout';
-      renderTabs(exp);
-      renderTabPanel(exp);
-    });
-    head.appendChild(jumpBtn);
-    card.appendChild(head);
-
-    var ctrlBar = document.createElement('div');
-    ctrlBar.className = 'circuit-controls-bar';
-    var togGrp = document.createElement('div');
-    togGrp.className = 'input-toggle-group';
-
-    var controls = is2x1
-      ? [
-          { key: 'strobe74157', label: 'Strobe (P15, active-low)' },
-          { key: 'sel74157', label: 'Select (P1)' },
-          { key: 'a74157', label: '1A (P2)' },
-          { key: 'b74157', label: '1B (P3)' }
-        ]
-      : [
-          { key: 'g74153', label: '1G (P1, active-low)' },
-          { key: 'b74153', label: 'B MSB (P2)' },
-          { key: 'a74153', label: 'A LSB (P14)' },
-          { key: 'c0', label: '1C0 (P6)' },
-          { key: 'c1', label: '1C1 (P5)' },
-          { key: 'c2', label: '1C2 (P4)' },
-          { key: 'c3', label: '1C3 (P3)' }
-        ];
-
-    controls.forEach(function (c) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'input-switch-btn';
-      b.setAttribute('data-state', String(st[c.key]));
-      b.innerHTML = '<span>' + c.label + '</span><span class="switch-badge">' + st[c.key] + '</span>';
-      b.addEventListener('click', function () {
-        st[c.key] = st[c.key] ? 0 : 1;
-        renderMuxIcViewUpdate();
-      });
-      togGrp.appendChild(b);
-      c.btn = b;
-    });
-    ctrlBar.appendChild(togGrp);
-    card.appendChild(ctrlBar);
-
-    var svgFrame = document.createElement('div');
-    svgFrame.className = 'circuit-board-frame';
-    svgFrame.style.marginBottom = '12px';
-    card.appendChild(svgFrame);
-
-    var statusBanner = document.createElement('div');
-    statusBanner.className = 'decimal-banner';
-    card.appendChild(statusBanner);
-
-    dom.tabPanel.appendChild(card);
-
-    function renderMuxIcViewUpdate() {
-      controls.forEach(function (c) {
-        c.btn.setAttribute('data-state', String(st[c.key]));
-        c.btn.querySelector('.switch-badge').textContent = String(st[c.key]);
-      });
-
-      svgFrame.innerHTML = '';
-      var outVal, selText, activeChannelIdx;
-      var enabled;
-      var inList;
-
-      if (is2x1) {
-        enabled = st.strobe74157 === 0;
-        activeChannelIdx = st.sel74157 ? 1 : 0;
-        var chosenVal = activeChannelIdx === 0 ? st.a74157 : st.b74157;
-        outVal = enabled ? chosenVal : 0;
-        selText = enabled
-          ? 'Strobe=0 (Enabled), Select=' + st.sel74157 + ' → 1Y (Pin 4) = ' + (activeChannelIdx === 0 ? '1A (Pin 2)' : '1B (Pin 3)') + ' = ' + outVal
-          : 'Strobe (Pin 15) = 1 (Disabled) → 1Y (Pin 4) forced to 0';
-        inList = [
-          { name: '1A (Pin 2)', val: st.a74157, selected: enabled && activeChannelIdx === 0 },
-          { name: '1B (Pin 3)', val: st.b74157, selected: enabled && activeChannelIdx === 1 }
-        ];
-      } else {
-        enabled = st.g74153 === 0;
-        activeChannelIdx = (st.b74153 << 1) | st.a74153;
-        var cVals = [st.c0, st.c1, st.c2, st.c3];
-        outVal = enabled ? cVals[activeChannelIdx] : 0;
-        var cPins = [6, 5, 4, 3];
-        selText = enabled
-          ? '1G=0 (Enabled), BA=' + st.b74153 + st.a74153 + '₂ → 1Y (Pin 7) = 1C' + activeChannelIdx + ' (Pin ' + cPins[activeChannelIdx] + ') = ' + outVal
-          : '1G (Pin 1) = 1 (Disabled) → 1Y (Pin 7) forced to 0';
-        inList = [0, 1, 2, 3].map(function (idx) {
-          return { name: '1C' + idx + ' (Pin ' + cPins[idx] + ')', val: cVals[idx], selected: enabled && activeChannelIdx === idx };
-        });
-      }
-
-      var vbH = is2x1 ? 186 : 236;
-      var svg = svgEl('svg', { viewBox: '0 0 560 ' + vbH, class: 'circuit-svg', role: 'img', 'aria-label': 'IC ' + icCode + ' active channel diagram' });
-      svg.appendChild(svgEl('rect', { x: 4, y: 4, width: 552, height: vbH - 8, rx: 8, fill: '#0a0f16', stroke: '#1e293b' }));
-
-      // IC Box
-      svg.appendChild(svgEl('rect', { x: 196, y: 20, width: 174, height: vbH - 40, rx: 8, fill: '#141d29', stroke: enabled ? '#475569' : '#ef4444', 'stroke-width': 2 }));
-      svg.appendChild(svgEl('text', { x: 283, y: 46, 'text-anchor': 'middle', fill: '#e2e8f0', 'font-family': 'ui-monospace, Menlo, Consolas, monospace', 'font-size': '15', 'font-weight': '800' }, 'IC ' + icCode));
-      svg.appendChild(svgEl('text', { x: 283, y: 64, 'text-anchor': 'middle', fill: enabled ? '#4ade80' : '#f87171', 'font-family': 'ui-monospace, Menlo, Consolas, monospace', 'font-size': '10.5', 'font-weight': '700' }, enabled ? 'ENABLED (Active-Low = 0)' : 'DISABLED (G̅ = 1)'));
-
-      inList.forEach(function (inp, idx) {
-        var iy = (is2x1 ? 68 : 54) + idx * 40;
-        var wCol = inp.val ? '#22c55e' : '#64748b';
-        svg.appendChild(svgEl('line', { x1: 126, y1: iy, x2: 196, y2: iy, stroke: wCol, 'stroke-width': inp.selected ? 4 : 2.2 }));
-        if (inp.selected) {
-          svg.appendChild(svgEl('line', { x1: 196, y1: iy, x2: 370, y2: vbH / 2, stroke: outVal ? '#22c55e' : '#22d3ee', 'stroke-width': 2.5, 'stroke-dasharray': '5 4' }));
-        }
-        svg.appendChild(svgEl('text', { x: 118, y: iy + 4, 'text-anchor': 'end', fill: inp.selected ? '#fbbf24' : wCol, 'font-family': 'ui-monospace, Menlo, Consolas, monospace', 'font-size': '11.5', 'font-weight': '700' }, inp.name + ' = ' + inp.val));
-      });
-
-      var outCol = outVal ? '#22c55e' : '#64748b';
-      svg.appendChild(svgEl('line', { x1: 370, y1: vbH / 2, x2: 446, y2: vbH / 2, stroke: outCol, 'stroke-width': 3.2 }));
-      svg.appendChild(svgEl('text', { x: 454, y: vbH / 2 + 4, fill: outCol, 'font-family': 'ui-monospace, Menlo, Consolas, monospace', 'font-size': '13', 'font-weight': '800' }, (is2x1 ? '1Y (P4)' : '1Y (P7)') + ' = ' + outVal));
-      svgFrame.appendChild(svg);
-
-      statusBanner.innerHTML =
-        '<div><div style="font-size:0.78rem;color:var(--text-muted)">IC ' + icCode + ' CHANNEL STATUS</div>' +
-        '<div style="font-size:0.94rem;font-weight:700;color:var(--text-primary)">' + selText + '</div></div>' +
-        '<div class="decimal-big" style="color:' + (outVal ? 'var(--logic-high-bright)' : 'var(--text-secondary)') + '">Y = ' + outVal + '</div>';
-    }
-
-    renderMuxIcViewUpdate();
-  }
-
   function renderMuxTruthTableTab() {
+    var gi = state.mux.gateInputs;
+    var active2Idx = gi.S ? 1 : 0;
+    var active4Idx = (gi.S1 << 1) | gi.S0;
     var c1 = document.createElement('div');
     c1.className = 'lab-card';
     c1.innerHTML =
-      '<div class="lab-card-header"><h3 class="section-title">2×1 &amp; 4×1 MUX Functional Truth Tables</h3><span class="section-tag">Gate-Level &amp; MSI ICs</span></div>' +
+      '<div class="lab-card-header"><h3 class="section-title">2×1 &amp; 4×1 MUX Functional Truth Tables</h3><span class="section-tag">Gate-Level (7404, 7408, 7432)</span></div>' +
       '<div class="grid-2">' +
-      '<div><h4 style="margin:0 0 8px">2×1 MUX (Gate-Level &amp; IC 74157)</h4>' +
-      '<div class="tt-wrap"><table class="truth-table"><thead><tr><th>Strobe (G̅)</th><th>Select (S)</th><th>Output Y</th></tr></thead><tbody>' +
-      '<tr><td><span class="bit-pill bit-1">1</span></td><td>X</td><td><span class="bit-pill bit-0">0</span> (Disabled)</td></tr>' +
-      '<tr><td><span class="bit-pill bit-0">0</span></td><td><span class="bit-pill bit-0">0</span></td><td><strong>I0 / 1A</strong></td></tr>' +
-      '<tr><td><span class="bit-pill bit-0">0</span></td><td><span class="bit-pill bit-1">1</span></td><td><strong>I1 / 1B</strong></td></tr>' +
+      '<div><h4 style="margin:0 0 8px">2×1 MUX (Y = S̅·I0 + S·I1)</h4>' +
+      '<div class="tt-wrap"><table class="truth-table"><thead><tr><th>Select (S)</th><th>Enabled Term</th><th>Output Y</th></tr></thead><tbody>' +
+      '<tr class="' + (active2Idx === 0 ? 'is-current-row' : '') + '"><td><span class="bit-pill bit-0">0</span></td><td class="mono">S̅·I0</td><td><strong>I0</strong> (= ' + gi.I0 + ')</td></tr>' +
+      '<tr class="' + (active2Idx === 1 ? 'is-current-row' : '') + '"><td><span class="bit-pill bit-1">1</span></td><td class="mono">S·I1</td><td><strong>I1</strong> (= ' + gi.I1 + ')</td></tr>' +
       '</tbody></table></div></div>' +
-      '<div><h4 style="margin:0 0 8px">4×1 MUX (Gate-Level &amp; IC 74153)</h4>' +
-      '<div class="tt-wrap"><table class="truth-table"><thead><tr><th>1G (E̅)</th><th>S1 / B</th><th>S0 / A</th><th>Output Y</th></tr></thead><tbody>' +
-      '<tr><td><span class="bit-pill bit-1">1</span></td><td>X</td><td>X</td><td><span class="bit-pill bit-0">0</span> (Disabled)</td></tr>' +
-      '<tr><td><span class="bit-pill bit-0">0</span></td><td>0</td><td>0</td><td><strong>I0 / 1C0</strong></td></tr>' +
-      '<tr><td><span class="bit-pill bit-0">0</span></td><td>0</td><td>1</td><td><strong>I1 / 1C1</strong></td></tr>' +
-      '<tr><td><span class="bit-pill bit-0">0</span></td><td>1</td><td>0</td><td><strong>I2 / 1C2</strong></td></tr>' +
-      '<tr><td><span class="bit-pill bit-0">0</span></td><td>1</td><td>1</td><td><strong>I3 / 1C3</strong></td></tr>' +
+      '<div><h4 style="margin:0 0 8px">4×1 MUX (U1=7404, U2=7408, U3=7408, U4=7432)</h4>' +
+      '<div class="tt-wrap"><table class="truth-table"><thead><tr><th>S1</th><th>S0</th><th>Active Decode</th><th>Enabled Term</th><th>Output Y (U4.8)</th></tr></thead><tbody>' +
+      [
+        { s1: 0, s0: 0, d: 'D0 (U2.3)=1', t: 'T0 (U3.3)=I0', inp: 'I0' },
+        { s1: 0, s0: 1, d: 'D1 (U2.6)=1', t: 'T1 (U3.6)=I1', inp: 'I1' },
+        { s1: 1, s0: 0, d: 'D2 (U2.8)=1', t: 'T2 (U3.8)=I2', inp: 'I2' },
+        { s1: 1, s0: 1, d: 'D3 (U2.11)=1', t: 'T3 (U3.11)=I3', inp: 'I3' }
+      ].map(function (row, idx) {
+        return (
+          '<tr class="' + (active4Idx === idx ? 'is-current-row' : '') + '">' +
+          '<td><span class="bit-pill bit-' + row.s1 + '">' + row.s1 + '</span></td>' +
+          '<td><span class="bit-pill bit-' + row.s0 + '">' + row.s0 + '</span></td>' +
+          '<td class="mono">' + row.d + '</td>' +
+          '<td class="mono">' + row.t + '</td>' +
+          '<td><strong>' + row.inp + '</strong> (= ' + gi[row.inp] + ')</td>' +
+          '</tr>'
+        );
+      }).join('') +
       '</tbody></table></div></div>' +
       '</div>';
     dom.tabPanel.appendChild(c1);
   }
 
   /* =========================================================
-     EXP 9: MOD-10 / BCD Counter (IC 7490)
+     EXP 9: Decade / Johnson Counter (IC 4017)
      ========================================================= */
-  function pushCounterHistory(val, tag) {
+  var Q_PINS_4017 = [3, 2, 4, 7, 10, 1, 5, 6, 9, 11];
+
+  function pushCounter4017History(val, tag) {
     var entry = {
       val: val,
-      qd: (val >> 3) & 1,
-      qc: (val >> 2) & 1,
-      qb: (val >> 1) & 1,
-      qa: val & 1,
+      co: val <= 4 ? 1 : 0,
       tag: tag || String(val)
     };
-    state.counter90.history.push(entry);
-    if (state.counter90.history.length > 12) {
-      state.counter90.history.shift();
+    state.counter4017.history.push(entry);
+    if (state.counter4017.history.length > 12) {
+      state.counter4017.history.shift();
     }
   }
 
-  function apply7490ResetRules() {
-    var c = state.counter90;
-    if (c.r91 === 1 && c.r92 === 1) {
-      c.count = 9;
-      return 'SET9';
-    }
-    if (c.r01 === 1 && c.r02 === 1) {
+  function apply4017ControlRules() {
+    var c = state.counter4017;
+    if (c.reset === 1) {
       c.count = 0;
-      return 'RST0';
+      return 'RST';
+    }
+    if (c.clkInhibit === 1) {
+      return 'INH';
     }
     return 'COUNT';
   }
 
-  function step7490Clock() {
-    var mode = apply7490ResetRules();
+  function step4017Clock() {
+    var mode = apply4017ControlRules();
     if (mode === 'COUNT') {
-      state.counter90.count = (state.counter90.count + 1) % 10;
+      state.counter4017.count = (state.counter4017.count + 1) % 10;
     }
-    pushCounterHistory(state.counter90.count, mode === 'COUNT' ? 'CLK' : mode);
+    pushCounter4017History(state.counter4017.count, mode === 'COUNT' ? 'CLK↑' : mode);
   }
 
   function renderCounterCircuitTab(exp) {
     var svgEl = Engine.svgEl;
-    var c = state.counter90;
+    var c = state.counter4017;
 
     var ctrlCard = document.createElement('div');
     ctrlCard.className = 'lab-card';
     ctrlCard.innerHTML =
-      '<div class="lab-card-header"><h3 class="section-title">IC 7490 — Clock, Auto-Run &amp; Reset Controls</h3>' +
-      '<span class="section-tag">MOD-10 (0000 → 1001 → 0000)</span></div>';
+      '<div class="lab-card-header"><h3 class="section-title">IC 4017 — Clock, Auto-Run &amp; Control Inputs</h3>' +
+      '<span class="section-tag">10 Decoded States (Q0 → Q9 → Q0)</span></div>';
 
     var bar = document.createElement('div');
     bar.className = 'circuit-controls-bar';
@@ -2438,9 +2264,9 @@
     var clkBtn = document.createElement('button');
     clkBtn.type = 'button';
     clkBtn.className = 'primary-btn';
-    clkBtn.textContent = 'Clock Pulse (Pin 14)';
+    clkBtn.textContent = 'Clock Pulse (Pin 14 ↑)';
     clkBtn.addEventListener('click', function () {
-      step7490Clock();
+      step4017Clock();
       syncCounterView();
     });
 
@@ -2456,14 +2282,12 @@
     var resetBtn = document.createElement('button');
     resetBtn.type = 'button';
     resetBtn.className = 'action-btn';
-    resetBtn.textContent = 'Reset (0000)';
+    resetBtn.textContent = 'Reset (Q0=1)';
     resetBtn.addEventListener('click', function () {
-      c.r01 = 0;
-      c.r02 = 0;
-      c.r91 = 0;
-      c.r92 = 0;
+      c.clkInhibit = 0;
+      c.reset = 0;
       c.count = 0;
-      pushCounterHistory(0, 'RST');
+      pushCounter4017History(0, 'RST');
       syncCounterView();
     });
 
@@ -2494,43 +2318,48 @@
     bar.appendChild(speedWrap);
     ctrlCard.appendChild(bar);
 
-    // R0 / R9 pin toggles
-    var rstRow = document.createElement('div');
-    rstRow.className = 'input-toggle-group';
-    var rstPins = [
-      { key: 'r01', label: 'R0(1) P2' },
-      { key: 'r02', label: 'R0(2) P3' },
-      { key: 'r91', label: 'R9(1) P6' },
-      { key: 'r92', label: 'R9(2) P7' }
+    var pinRow = document.createElement('div');
+    pinRow.className = 'input-toggle-group';
+    var ctrlPins = [
+      { key: 'clkInhibit', label: 'CLK INHIBIT (P13)' },
+      { key: 'reset', label: 'RESET (P15)' }
     ];
-    rstPins.forEach(function (rp) {
+    ctrlPins.forEach(function (cp) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'input-switch-btn';
-      b.innerHTML = '<span>' + rp.label + '</span><span class="switch-badge">0</span>';
+      b.innerHTML = '<span>' + cp.label + '</span><span class="switch-badge">0</span>';
       b.addEventListener('click', function () {
-        c[rp.key] = c[rp.key] ? 0 : 1;
-        var mode = apply7490ResetRules();
-        if (mode !== 'COUNT') pushCounterHistory(c.count, mode);
+        c[cp.key] = c[cp.key] ? 0 : 1;
+        var mode = apply4017ControlRules();
+        if (mode !== 'COUNT') pushCounter4017History(c.count, mode);
         syncCounterView();
       });
-      rp.btn = b;
-      rstRow.appendChild(b);
+      cp.btn = b;
+      pinRow.appendChild(b);
     });
-    ctrlCard.appendChild(rstRow);
+    ctrlCard.appendChild(pinRow);
 
-    var rstNote = document.createElement('div');
-    rstNote.className = 'callout callout-green';
-    rstNote.style.marginTop = '12px';
-    ctrlCard.appendChild(rstNote);
+    var statusNote = document.createElement('div');
+    statusNote.className = 'callout callout-green';
+    statusNote.style.marginTop = '12px';
+    ctrlCard.appendChild(statusNote);
+
+    var cmosNote = document.createElement('div');
+    cmosNote.className = 'callout callout-amber';
+    cmosNote.style.marginTop = '10px';
+    cmosNote.innerHTML =
+      '<div class="callout-title">CMOS Handling Warning</div>' +
+      '<div><strong>CMOS chip: never leave pins 13, 14 and 15 floating.</strong> Tie CLK INHIBIT (Pin 13) and RESET (Pin 15) solidly to GND (+5V for reset) and drive CLK (Pin 14) from a defined logic signal.</div>';
+    ctrlCard.appendChild(cmosNote);
     dom.tabPanel.appendChild(ctrlCard);
 
-    // Hero Card: Big Digit + LEDs + Wiring SVG
+    // Output Card: Big Digit + 10 LEDs (0-9) + CO + Live Timing Diagram
     var dispCard = document.createElement('div');
     dispCard.className = 'lab-card';
     dispCard.innerHTML =
-      '<div class="lab-card-header"><h3 class="section-title">BCD Output &amp; Internal Wiring (Pin 12 QA → Pin 1 INB)</h3>' +
-      '<span class="section-tag">VCC Pin 5 · GND Pin 10</span></div>';
+      '<div class="lab-card-header"><h3 class="section-title">Decoded 1-of-10 Outputs (LEDs 0–9) &amp; Carry Out (CO)</h3>' +
+      '<span class="section-tag">VDD Pin 16 (+5V) · VSS Pin 8 (GND)</span></div>';
 
     var hero = document.createElement('div');
     hero.className = 'bcd-counter-hero';
@@ -2549,19 +2378,18 @@
     var ledBank = document.createElement('div');
     ledBank.className = 'led-bank';
     ledBank.style.marginBottom = '12px';
-    var chipSvgHost = document.createElement('div');
-    chipSvgHost.className = 'circuit-board-frame';
+    var coBar = document.createElement('div');
+    coBar.className = 'decimal-banner';
     rightCol.appendChild(ledBank);
-    rightCol.appendChild(chipSvgHost);
+    rightCol.appendChild(coBar);
 
     hero.appendChild(digitBox);
     hero.appendChild(rightCol);
     dispCard.appendChild(hero);
 
-    // Timing Diagram
     var timingTitle = document.createElement('h4');
     timingTitle.style.margin = '0 0 8px';
-    timingTitle.textContent = 'Live Timing Diagram (Last ' + '12 Cycles)';
+    timingTitle.textContent = 'Live Timing Diagram — CLK, Q0–Q9 & CO (Last 12 Cycles)';
     dispCard.appendChild(timingTitle);
     var timingWrap = document.createElement('div');
     timingWrap.className = 'timing-svg-wrap';
@@ -2572,15 +2400,16 @@
     var stCard = document.createElement('div');
     stCard.className = 'lab-card';
     stCard.innerHTML =
-      '<div class="lab-card-header"><h3 class="section-title">MOD-10 State Table (Click Any Row to Jump)</h3><span class="section-tag">0000 to 1001</span></div>';
+      '<div class="lab-card-header"><h3 class="section-title">IC 4017 State Table (Click Any Row to Jump)</h3><span class="section-tag">Exactly One Output HIGH</span></div>';
     var stateTableHost = document.createElement('div');
     stCard.appendChild(stateTableHost);
     dom.tabPanel.appendChild(stCard);
 
-    var stateTableCtrl = mountCounterStateTable(stateTableHost, function (val) {
-      c.r01 = 0; c.r02 = 0; c.r91 = 0; c.r92 = 0;
+    var stateTableCtrl = mount4017StateTable(stateTableHost, function (val) {
+      c.reset = 0;
+      c.clkInhibit = 0;
       c.count = val;
-      pushCounterHistory(val, 'JMP');
+      pushCounter4017History(val, 'JMP');
       syncCounterView();
     });
 
@@ -2591,111 +2420,74 @@
       }
       if (c.autoRun) {
         activeTimers.counterInterval = setInterval(function () {
-          step7490Clock();
+          step4017Clock();
           syncCounterView();
         }, c.speedMs);
       }
     }
 
-    function draw7490WiringSvg(qd, qc, qb, qa) {
-      chipSvgHost.innerHTML = '';
-      var svg = svgEl('svg', { viewBox: '0 0 540 160', class: 'circuit-svg', role: 'img', 'aria-label': 'IC 7490 wiring diagram showing QA Pin 12 to INB Pin 1' });
-      svg.appendChild(svgEl('rect', { x: 2, y: 2, width: 536, height: 156, rx: 8, fill: '#0a0f16', stroke: '#1e293b' }));
-
-      // Clock -> Pin 14 INA
-      svg.appendChild(svgEl('line', { x1: 20, y1: 54, x2: 148, y2: 54, stroke: '#22d3ee', 'stroke-width': 2.5 }));
-      svg.appendChild(svgEl('text', { x: 82, y: 46, 'text-anchor': 'middle', fill: '#22d3ee', 'font-family': 'ui-monospace, Menlo, Consolas, monospace', 'font-size': '10.5', 'font-weight': '700' }, 'CLK → Pin 14 (INA)'));
-
-      // ÷2 Block
-      svg.appendChild(svgEl('rect', { x: 148, y: 28, width: 108, height: 52, rx: 6, fill: '#141d29', stroke: qa ? '#22c55e' : '#475569', 'stroke-width': 2 }));
-      svg.appendChild(svgEl('text', { x: 202, y: 50, 'text-anchor': 'middle', fill: '#e2e8f0', 'font-family': 'ui-monospace, Menlo, Consolas, monospace', 'font-size': '12', 'font-weight': '700' }, 'MOD-2 (÷2)'));
-      svg.appendChild(svgEl('text', { x: 202, y: 68, 'text-anchor': 'middle', fill: qa ? '#4ade80' : '#94a3b8', 'font-family': 'ui-monospace, Menlo, Consolas, monospace', 'font-size': '10.5' }, 'QA (Pin 12) = ' + qa));
-
-      // Jumper QA Pin 12 -> INB Pin 1
-      var qaCol = qa ? '#22c55e' : '#64748b';
-      svg.appendChild(svgEl('polyline', { points: '256,54 294,54 294,104 128,104 128,118 148,118', fill: 'none', stroke: '#f59e0b', 'stroke-width': 2.3 }));
-      svg.appendChild(svgEl('text', { x: 210, y: 98, 'text-anchor': 'middle', fill: '#fbbf24', 'font-family': 'ui-monospace, Menlo, Consolas, monospace', 'font-size': '10', 'font-weight': '700' }, 'Jumper: QA (Pin 12) → INB (Pin 1)'));
-
-      // ÷5 Block
-      svg.appendChild(svgEl('rect', { x: 148, y: 104, width: 140, height: 46, rx: 6, fill: '#141d29', stroke: '#475569', 'stroke-width': 2 }));
-      svg.appendChild(svgEl('text', { x: 218, y: 125, 'text-anchor': 'middle', fill: '#e2e8f0', 'font-family': 'ui-monospace, Menlo, Consolas, monospace', 'font-size': '12', 'font-weight': '700' }, 'MOD-5 (÷5)'));
-      svg.appendChild(svgEl('text', { x: 218, y: 141, 'text-anchor': 'middle', fill: '#94a3b8', 'font-family': 'ui-monospace, Menlo, Consolas, monospace', 'font-size': '10' }, 'INB = Pin 1'));
-
-      // Output lines QA, QB, QC, QD on right
-      [
-        { name: 'QA (P12)', val: qa, y: 34 },
-        { name: 'QB (P9)', val: qb, y: 66 },
-        { name: 'QC (P8)', val: qc, y: 98 },
-        { name: 'QD (P11)', val: qd, y: 130 }
-      ].forEach(function (out) {
-        var col = out.val ? '#22c55e' : '#64748b';
-        svg.appendChild(svgEl('line', { x1: 312, y1: out.y, x2: 416, y2: out.y, stroke: col, 'stroke-width': 2.5 }));
-        svg.appendChild(svgEl('text', { x: 424, y: out.y + 4, fill: col, 'font-family': 'ui-monospace, Menlo, Consolas, monospace', 'font-size': '11.5', 'font-weight': '700' }, out.name + ' = ' + out.val));
-      });
-      svg.appendChild(svgEl('line', { x1: 288, y1: 126, x2: 312, y2: 126, stroke: '#475569', 'stroke-width': 2 }));
-      svg.appendChild(svgEl('line', { x1: 256, y1: 34, x2: 312, y2: 34, stroke: qaCol, 'stroke-width': 2.5 }));
-      svg.appendChild(svgEl('line', { x1: 312, y1: 66, x2: 312, y2: 130, stroke: '#475569', 'stroke-width': 2 }));
-
-      chipSvgHost.appendChild(svg);
-    }
-
     function drawTimingDiagram() {
       timingWrap.innerHTML = '';
       var hist = c.history;
-      var slotW = 40;
-      var startX = 76;
+      var slotW = 38;
+      var startX = 82;
       var vbW = startX + Math.max(hist.length, 6) * slotW + 16;
-      var vbH = 198;
-      var svg = svgEl('svg', { viewBox: '0 0 ' + vbW + ' ' + vbH, class: 'timing-svg', role: 'img', 'aria-label': '7490 live BCD timing waveforms' });
+      var stepY = 23;
+      var topY = 38;
+      var tracks = [{ label: 'CLK (P14)', type: 'clk', color: '#22d3ee' }];
+      for (var q = 0; q < 10; q += 1) {
+        tracks.push({ label: 'Q' + q + ' (P' + Q_PINS_4017[q] + ')', qIdx: q, color: '#22c55e' });
+      }
+      tracks.push({ label: 'CO (P12)', type: 'co', color: '#f59e0b' });
 
+      var vbH = topY + (tracks.length - 1) * stepY + 14;
+      var svg = svgEl('svg', { viewBox: '0 0 ' + vbW + ' ' + vbH, class: 'timing-svg', role: 'img', 'aria-label': 'IC 4017 live 10-output timing waveforms' });
       svg.appendChild(svgEl('rect', { x: 0, y: 0, width: vbW, height: vbH, rx: 6, fill: '#080c12' }));
 
-      // Vertical cycle dividers & decimal labels
       hist.forEach(function (h, idx) {
         var x = startX + idx * slotW;
-        svg.appendChild(svgEl('line', { x1: x, y1: 22, x2: x, y2: vbH - 8, stroke: '#1e293b', 'stroke-dasharray': '3 3' }));
+        svg.appendChild(svgEl('line', { x1: x, y1: 18, x2: x, y2: vbH - 8, stroke: '#1e293b', 'stroke-dasharray': '3 3' }));
         svg.appendChild(svgEl('text', {
-          x: x + slotW / 2, y: 15, 'text-anchor': 'middle',
+          x: x + slotW / 2, y: 14, 'text-anchor': 'middle',
           fill: idx === hist.length - 1 ? '#4ade80' : '#94a3b8',
-          'font-family': 'ui-monospace, Menlo, Consolas, monospace', 'font-size': '10.5', 'font-weight': '700'
-        }, String(h.val)));
+          'font-family': 'ui-monospace, Menlo, Consolas, monospace', 'font-size': '10', 'font-weight': '700'
+        }, 'Q' + h.val));
       });
 
-      var tracks = [
-        { label: 'CLK', yBase: 48, type: 'clk', color: '#22d3ee' },
-        { label: 'QA (P12)', yBase: 82, key: 'qa', color: '#22c55e' },
-        { label: 'QB (P9)', yBase: 116, key: 'qb', color: '#22c55e' },
-        { label: 'QC (P8)', yBase: 150, key: 'qc', color: '#22c55e' },
-        { label: 'QD (P11)', yBase: 184, key: 'qd', color: '#22c55e' }
-      ];
-
-      tracks.forEach(function (tr) {
+      tracks.forEach(function (tr, idx) {
+        var yBase = topY + idx * stepY;
+        var isCurrentQ = tr.qIdx !== undefined && tr.qIdx === c.count;
         svg.appendChild(svgEl('text', {
-          x: 8, y: tr.yBase - 4, fill: '#cbd5e1',
-          'font-family': 'ui-monospace, Menlo, Consolas, monospace', 'font-size': '10.5', 'font-weight': '700'
+          x: 8, y: yBase - 2,
+          fill: tr.type === 'co' ? '#fbbf24' : (isCurrentQ ? '#4ade80' : '#cbd5e1'),
+          'font-family': 'ui-monospace, Menlo, Consolas, monospace',
+          'font-size': '10',
+          'font-weight': '700'
         }, tr.label));
 
         var pts = [];
-        var hHigh = tr.yBase - 18;
-        var hLow = tr.yBase;
+        var hHigh = yBase - 14;
+        var hLow = yBase;
 
         if (tr.type === 'clk') {
-          hist.forEach(function (_, idx) {
-            var x0 = startX + idx * slotW;
+          hist.forEach(function (_, hIdx) {
+            var x0 = startX + hIdx * slotW;
             var xm = x0 + slotW * 0.45;
             var x1 = x0 + slotW;
-            pts.push(x0 + ',' + hHigh);
-            pts.push(xm + ',' + hHigh);
+            pts.push(x0 + ',' + hLow);
             pts.push(xm + ',' + hLow);
-            pts.push(x1 + ',' + hLow);
+            pts.push(xm + ',' + hHigh);
+            pts.push(x1 + ',' + hHigh);
           });
         } else {
-          hist.forEach(function (h, idx) {
-            var x0 = startX + idx * slotW;
+          hist.forEach(function (h, hIdx) {
+            var x0 = startX + hIdx * slotW;
             var x1 = x0 + slotW;
-            var y = h[tr.key] ? hHigh : hLow;
-            if (idx > 0) {
-              var prevY = hist[idx - 1][tr.key] ? hHigh : hLow;
+            var highBit = tr.type === 'co' ? h.co : (h.val === tr.qIdx ? 1 : 0);
+            var y = highBit ? hHigh : hLow;
+            if (hIdx > 0) {
+              var prevBit = tr.type === 'co' ? hist[hIdx - 1].co : (hist[hIdx - 1].val === tr.qIdx ? 1 : 0);
+              var prevY = prevBit ? hHigh : hLow;
               if (prevY !== y) pts.push(x0 + ',' + prevY);
             }
             pts.push(x0 + ',' + y);
@@ -2708,7 +2500,7 @@
             points: pts.join(' '),
             fill: 'none',
             stroke: tr.color,
-            'stroke-width': 2.2,
+            'stroke-width': isCurrentQ ? 2.6 : 1.9,
             'stroke-linejoin': 'round'
           }));
         }
@@ -2718,48 +2510,51 @@
     }
 
     function syncCounterView() {
+      var mode = apply4017ControlRules();
       var v = c.count;
-      var qd = (v >> 3) & 1;
-      var qc = (v >> 2) & 1;
-      var qb = (v >> 1) & 1;
-      var qa = v & 1;
+      var co = v <= 4 ? 1 : 0;
 
       autoBtn.className = 'pill-btn' + (c.autoRun ? ' is-active' : '');
       autoBtn.textContent = c.autoRun ? 'Auto-Run: ON' : 'Auto-Run: OFF';
 
-      rstPins.forEach(function (rp) {
-        rp.btn.setAttribute('data-state', String(c[rp.key]));
-        rp.btn.querySelector('.switch-badge').textContent = String(c[rp.key]);
+      ctrlPins.forEach(function (cp) {
+        cp.btn.setAttribute('data-state', String(c[cp.key]));
+        cp.btn.querySelector('.switch-badge').textContent = String(c[cp.key]);
       });
 
-      var mode = apply7490ResetRules();
-      if (mode === 'RST0') {
-        rstNote.className = 'callout callout-amber';
-        rstNote.innerHTML =
-          '<div class="callout-title">Asynchronous Reset Active: R0(1)=1 &amp; R0(2)=1</div>' +
-          '<div>Both R0 inputs are HIGH (and at least one R9 is LOW), holding counter at <strong>0000</strong>. Set an R0 pin back to 0 (GND) to resume counting.</div>';
-      } else if (mode === 'SET9') {
-        rstNote.className = 'callout callout-amber';
-        rstNote.innerHTML =
-          '<div class="callout-title">Asynchronous Set-to-9 Active: R9(1)=1 &amp; R9(2)=1</div>' +
-          '<div>Both R9 inputs are HIGH, forcing counter to <strong>1001 (9)</strong>. Set R9 pins to 0 (GND) to resume counting.</div>';
+      if (mode === 'RST') {
+        statusNote.className = 'callout callout-amber';
+        statusNote.innerHTML =
+          '<div class="callout-title">Asynchronous Reset Active (Pin 15 RESET = 1)</div>' +
+          '<div>RESET HIGH forces <strong>Q0 (Pin 3) = 1</strong>, all other outputs Q1–Q9 = 0, and CO (Pin 12) = 1. Set Pin 15 back to 0 (GND) to resume counting.</div>';
+      } else if (mode === 'INH') {
+        statusNote.className = 'callout callout-amber';
+        statusNote.innerHTML =
+          '<div class="callout-title">Clock Inhibited (Pin 13 CLK INHIBIT = 1)</div>' +
+          '<div>Counter is frozen at <strong>Q' + v + ' (Pin ' + Q_PINS_4017[v] + ')</strong>. Clock pulses on Pin 14 are ignored until Pin 13 returns to 0 (GND).</div>';
       } else {
-        rstNote.className = 'callout callout-green';
-        rstNote.innerHTML =
-          '<div class="callout-title">Counting Mode (R0 &amp; R9 tied to GND)</div>' +
-          '<div>Clock feeds Pin 14 (INA) and QA (Pin 12) feeds Pin 1 (INB). Making both R0(1) and R0(2) HIGH (with an R9 LOW) resets output to 0000.</div>';
+        statusNote.className = 'callout callout-green';
+        statusNote.innerHTML =
+          '<div class="callout-title">Counting Mode (Pins 13 &amp; 15 tied to GND)</div>' +
+          '<div>Each rising clock edge on Pin 14 steps the single HIGH output Q0 → Q1 → ... → Q9 → Q0. Currently <strong>Q' + v + ' (Pin ' + Q_PINS_4017[v] + ') = 1</strong>.</div>';
       }
 
       digitNum.textContent = String(v);
-      digitSub.textContent = 'BCD ' + qd + qc + qb + qa;
+      digitSub.textContent = 'Q' + v + ' (Pin ' + Q_PINS_4017[v] + ') · CO=' + co;
 
       ledBank.innerHTML = '';
-      ledBank.appendChild(makeLedPill('QD', 'Pin 11', qd));
-      ledBank.appendChild(makeLedPill('QC', 'Pin 8', qc));
-      ledBank.appendChild(makeLedPill('QB', 'Pin 9', qb));
-      ledBank.appendChild(makeLedPill('QA', 'Pin 12', qa));
+      for (var i = 0; i < 10; i += 1) {
+        var val = (v === i) ? 1 : 0;
+        ledBank.appendChild(makeLedPill(String(i), 'Q' + i + ' · P' + Q_PINS_4017[i], val, val === 1));
+      }
 
-      draw7490WiringSvg(qd, qc, qb, qa);
+      coBar.innerHTML =
+        '<div><div style="font-size:0.76rem;color:var(--text-muted)">CARRY OUT · PIN 12 (CO)</div>' +
+        '<div style="font-size:0.9rem;font-weight:700;color:var(--text-primary)">' +
+        (co ? 'HIGH during Q0–Q4 (First 5 pulses)' : 'LOW during Q5–Q9 (Next 5 pulses)') +
+        '</div></div>' +
+        '<div class="decimal-big" style="color:' + (co ? 'var(--logic-high-bright)' : '#fbbf24') + '">CO = ' + co + '</div>';
+
       drawTimingDiagram();
       stateTableCtrl.update(v);
     }
@@ -2768,28 +2563,34 @@
     syncCounterView();
   }
 
-  function mountCounterStateTable(host, onPickVal) {
+  function mount4017StateTable(host, onPickVal) {
     host.innerHTML = '';
     var wrap = document.createElement('div');
     wrap.className = 'tt-wrap';
     var tbl = document.createElement('table');
     tbl.className = 'truth-table';
+    var qHeaders = [];
+    for (var i = 0; i < 10; i += 1) {
+      qHeaders.push('<th>Q' + i + '<br><small>P' + Q_PINS_4017[i] + '</small></th>');
+    }
     tbl.innerHTML =
-      '<thead><tr><th>Count</th><th>QD (P11)</th><th>QC (P8)</th><th>QB (P9)</th><th>QA (P12)</th><th>BCD</th></tr></thead><tbody></tbody>';
+      '<thead><tr><th>Count</th>' + qHeaders.join('') + '<th>CO (P12)</th></tr></thead><tbody></tbody>';
     var tbody = tbl.querySelector('tbody') || tbl.children[1];
     var rows = [];
 
     for (var n = 0; n < 10; n += 1) {
       (function (num) {
-        var b = toBits4(num);
+        var co = num <= 4 ? 1 : 0;
         var tr = document.createElement('tr');
+        var qCells = [];
+        for (var j = 0; j < 10; j += 1) {
+          var b = j === num ? 1 : 0;
+          qCells.push('<td><span class="bit-pill bit-' + b + '">' + b + '</span></td>');
+        }
         tr.innerHTML =
           '<td><strong>' + num + '</strong></td>' +
-          '<td><span class="bit-pill bit-' + b[0] + '">' + b[0] + '</span></td>' +
-          '<td><span class="bit-pill bit-' + b[1] + '">' + b[1] + '</span></td>' +
-          '<td><span class="bit-pill bit-' + b[2] + '">' + b[2] + '</span></td>' +
-          '<td><span class="bit-pill bit-' + b[3] + '">' + b[3] + '</span></td>' +
-          '<td>' + b.join('') + '</td>';
+          qCells.join('') +
+          '<td><span class="bit-pill bit-' + co + '">' + co + '</span></td>';
         if (onPickVal) {
           tr.addEventListener('click', function () { onPickVal(num); });
         }
@@ -2809,325 +2610,77 @@
     };
   }
 
-  function renderCounterTruthTableTab(exp) {
+  function renderCounterTruthTableTab() {
     var c1 = document.createElement('div');
     c1.className = 'lab-card';
     c1.innerHTML =
-      '<div class="lab-card-header"><h3 class="section-title">MOD-10 BCD Count Sequence (0000 → 1001)</h3><span class="section-tag">Click Row to Set State</span></div>';
+      '<div class="lab-card-header"><h3 class="section-title">IC 4017 Decade Output Sequence (Q0–Q9 &amp; CO)</h3><span class="section-tag">Click Row to Set State</span></div>';
     var host1 = document.createElement('div');
     c1.appendChild(host1);
-    var stCtrl = mountCounterStateTable(host1, function (val) {
-      state.counter90.count = val;
-      pushCounterHistory(val, 'JMP');
+    var stCtrl = mount4017StateTable(host1, function (val) {
+      state.counter4017.reset = 0;
+      state.counter4017.count = val;
+      pushCounter4017History(val, 'JMP');
       stCtrl.update(val);
     });
-    stCtrl.update(state.counter90.count);
+    stCtrl.update(state.counter4017.count);
     dom.tabPanel.appendChild(c1);
 
     var c2 = document.createElement('div');
     c2.className = 'lab-card';
     c2.innerHTML =
-      '<div class="lab-card-header"><h3 class="section-title">7490 Reset / Count Control Table</h3><span class="section-tag">R0 &amp; R9 Inputs</span></div>' +
+      '<div class="lab-card-header"><h3 class="section-title">4017 Control Truth Table (CLK, CLK INHIBIT, RESET)</h3><span class="section-tag">Pins 13, 14, 15</span></div>' +
       '<div class="tt-wrap"><table class="truth-table">' +
-      '<thead><tr><th>R0(1) P2</th><th>R0(2) P3</th><th>R9(1) P6</th><th>R9(2) P7</th><th>QD</th><th>QC</th><th>QB</th><th>QA</th><th>Mode</th></tr></thead>' +
+      '<thead><tr><th>CLK (P14)</th><th>CLK INHIBIT (P13)</th><th>RESET (P15)</th><th>Operation / Outputs</th></tr></thead>' +
       '<tbody>' +
-      '<tr><td>1</td><td>1</td><td>0</td><td>X</td><td>0</td><td>0</td><td>0</td><td>0</td><td><strong>Reset to 0000</strong></td></tr>' +
-      '<tr><td>1</td><td>1</td><td>X</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td><strong>Reset to 0000</strong></td></tr>' +
-      '<tr><td>X</td><td>X</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td><strong>Set to 1001 (9)</strong></td></tr>' +
-      '<tr><td>0</td><td>X</td><td>0</td><td>X</td><td colspan="4"><em>Counts on CLK ↓</em></td><td><strong>Count (MOD-10)</strong></td></tr>' +
-      '<tr><td>X</td><td>0</td><td>X</td><td>0</td><td colspan="4"><em>Counts on CLK ↓</em></td><td><strong>Count (MOD-10)</strong></td></tr>' +
-      '</tbody></table></div>';
+      '<tr><td><strong>↑ (Rising)</strong></td><td><span class="bit-pill bit-0">0</span></td><td><span class="bit-pill bit-0">0</span></td><td><strong>Count Advances</strong> (Q0 → Q1 → ... → Q9 → Q0)</td></tr>' +
+      '<tr><td>X</td><td><span class="bit-pill bit-1">1</span></td><td><span class="bit-pill bit-0">0</span></td><td><strong>Counter Frozen</strong> (Holds current Qk HIGH)</td></tr>' +
+      '<tr><td>X</td><td>X</td><td><span class="bit-pill bit-1">1</span></td><td><strong>Asynchronous Reset</strong> (Q0 = 1, Q1–Q9 = 0, CO = 1)</td></tr>' +
+      '</tbody></table></div>' +
+      '<div class="callout callout-amber" style="margin-top:12px"><strong>CMOS chip: never leave pins 13, 14 and 15 floating.</strong></div>';
     dom.tabPanel.appendChild(c2);
   }
 
   /* =========================================================
-     EXP 10: 2x4 Line Decoder (IC 74139 + Gate-Level)
+     EXP 10: 2x4 Line Decoder (IC 7404 + 2 x IC 7411)
      ========================================================= */
-  function eval74139Outputs(E, B, A) {
-    if (E) return [1, 1, 1, 1];
-    var idx = (B << 1) | A;
-    return [0, 1, 2, 3].map(function (i) { return i === idx ? 0 : 1; });
+  var DECODER_OUT_PINS = ['U2.12', 'U2.6', 'U2.8', 'U3.12'];
+
+  function evalDecoderOutputs(E, A1, A0) {
+    if (!E) return [0, 0, 0, 0];
+    var idx = (A1 << 1) | A0;
+    return [0, 1, 2, 3].map(function (i) { return i === idx ? 1 : 0; });
   }
 
-  function renderDecoderCircuitTab(exp) {
-    var d = state.decoder10;
-    var isIc = d.mode === 'ic74139';
-
-    var selCard = document.createElement('div');
-    selCard.className = 'lab-card';
-    selCard.innerHTML =
-      '<div class="lab-card-header"><h3 class="section-title">2×4 Line Decoder — Select Version</h3>' +
-      '<span class="section-tag">Compare Active-Low (74139) vs Active-High (Gates)</span></div>';
-
-    var seg = document.createElement('div');
-    seg.className = 'segmented-toggle';
-
-    var btnIc = document.createElement('button');
-    btnIc.type = 'button';
-    btnIc.className = 'seg-btn' + (isIc ? ' is-active-amber' : '');
-    btnIc.textContent = 'IC 74139 (Active-Low Outputs)';
-    btnIc.addEventListener('click', function () {
-      d.mode = 'ic74139';
-      renderTabPanel(exp);
-    });
-
-    var btnGates = document.createElement('button');
-    btnGates.type = 'button';
-    btnGates.className = 'seg-btn' + (!isIc ? ' is-active' : '');
-    btnGates.textContent = 'Gate-Level: 4 AND + 2 NOT (Active-High)';
-    btnGates.addEventListener('click', function () {
-      d.mode = 'gates';
-      renderTabPanel(exp);
-    });
-
-    seg.appendChild(btnIc);
-    seg.appendChild(btnGates);
-    selCard.appendChild(seg);
-    dom.tabPanel.appendChild(selCard);
-
-    if (isIc) {
-      renderDecoder74139View(exp);
-    } else {
-      renderDecoderGateView(exp);
-    }
-  }
-
-  function renderDecoder74139View(exp) {
-    var svgEl = Engine.svgEl;
-    var d = state.decoder10;
-
-    var card = document.createElement('div');
-    card.className = 'lab-card';
-    var head = document.createElement('div');
-    head.className = 'lab-card-header';
-    head.innerHTML =
-      '<h3 class="section-title">IC 74139 — Active-Low 2-to-4 Decoder (Section 1)</h3>';
-    var jumpBtn = document.createElement('button');
-    jumpBtn.type = 'button';
-    jumpBtn.className = 'action-btn';
-    jumpBtn.textContent = 'Inspect IC 74139 Pinout →';
-    jumpBtn.addEventListener('click', function () {
-      state.icCode = '74139';
-      state.tabId = 'pinout';
-      renderTabs(exp);
-      renderTabPanel(exp);
-    });
-    head.appendChild(jumpBtn);
-    card.appendChild(head);
-
-    var ctrlBar = document.createElement('div');
-    ctrlBar.className = 'circuit-controls-bar';
-    var grp = document.createElement('div');
-    grp.className = 'input-toggle-group';
-
-    var inputsMeta = [
-      { key: 'E', label: 'Enable E / 1G (P1, active-low)' },
-      { key: 'B', label: 'B MSB (P3)' },
-      { key: 'A', label: 'A LSB (P2)' }
-    ];
-    inputsMeta.forEach(function (im) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'input-switch-btn';
-      b.innerHTML = '<span>' + im.label + '</span><span class="switch-badge">0</span>';
-      b.addEventListener('click', function () {
-        d[im.key] = d[im.key] ? 0 : 1;
-        sync74139();
-      });
-      im.btn = b;
-      grp.appendChild(b);
-    });
-    ctrlBar.appendChild(grp);
-    card.appendChild(ctrlBar);
-
-    var selectedBanner = document.createElement('div');
-    selectedBanner.className = 'callout callout-amber';
-    selectedBanner.style.marginBottom = '12px';
-    card.appendChild(selectedBanner);
-
-    var layout = document.createElement('div');
-    layout.className = 'circuit-layout';
-    var leftSide = document.createElement('div');
-    var svgBox = document.createElement('div');
-    svgBox.className = 'circuit-board-frame';
-    svgBox.style.marginBottom = '12px';
-    var ledBank = document.createElement('div');
-    ledBank.className = 'led-bank';
-    leftSide.appendChild(svgBox);
-    leftSide.appendChild(ledBank);
-
-    var ttWrap = document.createElement('div');
-    layout.appendChild(leftSide);
-    layout.appendChild(ttWrap);
-    card.appendChild(layout);
-
-    var diffNote = document.createElement('div');
-    diffNote.className = 'callout';
-    diffNote.style.marginTop = '14px';
-    diffNote.innerHTML =
-      '<div class="callout-title" style="color:var(--accent-cyan)">Active-Low (74139) vs Active-High (Gate-Level)</div>' +
-      '<div style="font-size:0.87rem;color:var(--text-secondary)">On IC 74139, the selected output drops to <strong>0 (LOW)</strong> while unselected lines stay <strong>1 (HIGH)</strong>. When Enable E (1G) = 1, all four outputs stay 1. In the gate-level 4-AND + 2-NOT circuit, the selected output goes <strong>1 (HIGH)</strong> instead.</div>';
-    card.appendChild(diffNote);
-    dom.tabPanel.appendChild(card);
-
-    var ttCtrl = mount74139TruthTable(ttWrap, function (row) {
-      d.E = row.E;
-      if (row.B !== undefined) d.B = row.B;
-      if (row.A !== undefined) d.A = row.A;
-      sync74139();
-    });
-
-    function sync74139() {
-      inputsMeta.forEach(function (im) {
-        im.btn.setAttribute('data-state', String(d[im.key]));
-        im.btn.querySelector('.switch-badge').textContent = String(d[im.key]);
-      });
-
-      var outs = eval74139Outputs(d.E, d.B, d.A);
-      var selIdx = d.E ? -1 : ((d.B << 1) | d.A);
-
-      if (d.E) {
-        selectedBanner.className = 'callout';
-        selectedBanner.innerHTML =
-          '<div class="callout-title" style="color:var(--text-secondary)">Decoder Disabled (E / 1G = 1)</div>' +
-          '<div class="mono">No output line is selected — all active-low outputs 1Y0..1Y3 remain HIGH (1).</div>';
-      } else {
-        selectedBanner.className = 'callout callout-amber';
-        selectedBanner.innerHTML =
-          '<div class="callout-title">Selected Line Highlight</div>' +
-          '<div class="mono">B=' + d.B + ', A=' + d.A + ' (BA=' + d.B + d.A + '₂ = ' + selIdx + ') → <strong>Selected Line: 1Y' + selIdx + ' (Pin ' + (4 + selIdx) + ') = 0 (Active Low)</strong></div>';
-      }
-
-      ledBank.innerHTML = '';
-      outs.forEach(function (val, idx) {
-        ledBank.appendChild(makeLedPill('1Y' + idx, 'Pin ' + (4 + idx), val, idx === selIdx));
-      });
-
-      // Draw 74139 schematic SVG
-      svgBox.innerHTML = '';
-      var svg = svgEl('svg', { viewBox: '0 0 460 220', class: 'circuit-svg', role: 'img', 'aria-label': 'IC 74139 2x4 active-low decoder' });
-      svg.appendChild(svgEl('rect', { x: 4, y: 4, width: 452, height: 212, rx: 8, fill: '#0a0f16', stroke: '#1e293b' }));
-      svg.appendChild(svgEl('rect', { x: 146, y: 20, width: 156, height: 180, rx: 8, fill: '#141d29', stroke: d.E ? '#64748b' : '#f59e0b', 'stroke-width': 2 }));
-      svg.appendChild(svgEl('text', { x: 224, y: 52, 'text-anchor': 'middle', fill: '#e2e8f0', 'font-family': 'ui-monospace, Menlo, Consolas, monospace', 'font-size': '15', 'font-weight': '800' }, 'IC 74139'));
-      svg.appendChild(svgEl('text', { x: 224, y: 72, 'text-anchor': 'middle', fill: d.E ? '#94a3b8' : '#fbbf24', 'font-family': 'ui-monospace, Menlo, Consolas, monospace', 'font-size': '10.5', 'font-weight': '700' }, d.E ? 'DISABLED (1G=1)' : 'ACTIVE LINE: 1Y' + selIdx));
-
-      [
-        { label: '1G (P1)=' + d.E, val: d.E, y: 60 },
-        { label: '1B (P3)=' + d.B, val: d.B, y: 112 },
-        { label: '1A (P2)=' + d.A, val: d.A, y: 164 }
-      ].forEach(function (inp) {
-        var col = inp.val ? '#22c55e' : '#64748b';
-        svg.appendChild(svgEl('line', { x1: 96, y1: inp.y, x2: 146, y2: inp.y, stroke: col, 'stroke-width': 2.5 }));
-        svg.appendChild(svgEl('text', { x: 88, y: inp.y + 4, 'text-anchor': 'end', fill: col, 'font-family': 'ui-monospace, Menlo, Consolas, monospace', 'font-size': '11', 'font-weight': '700' }, inp.label));
-      });
-
-      outs.forEach(function (val, idx) {
-        var oy = 46 + idx * 42;
-        var col = val ? '#22c55e' : '#64748b';
-        var isSel = idx === selIdx;
-        svg.appendChild(svgEl('circle', { cx: 307, cy: oy, r: 4.5, fill: '#141d29', stroke: isSel ? '#f59e0b' : col, 'stroke-width': 2 }));
-        svg.appendChild(svgEl('line', { x1: 312, y1: oy, x2: 368, y2: oy, stroke: isSel ? '#f59e0b' : col, 'stroke-width': isSel ? 3.2 : 2.4 }));
-        svg.appendChild(svgEl('text', {
-          x: 376, y: oy + 4,
-          fill: isSel ? '#fbbf24' : col,
-          'font-family': 'ui-monospace, Menlo, Consolas, monospace', 'font-size': '11.5', 'font-weight': '700'
-        }, '1Y' + idx + ' (P' + (4 + idx) + ') = ' + val + (isSel ? ' ◀' : '')));
-      });
-
-      svgBox.appendChild(svg);
-      ttCtrl.update(d);
-    }
-
-    sync74139();
-  }
-
-  function renderDecoderGateView() {
-    var d = state.decoder10;
-    var card = document.createElement('div');
-    card.className = 'lab-card';
-    card.innerHTML =
-      '<div class="lab-card-header"><h3 class="section-title">Gate-Level 2×4 Decoder (4 AND + 2 NOT, Active-High)</h3>' +
-      '<span class="section-tag">Selected Line = 1 (HIGH)</span></div>';
-
-    var selBanner = document.createElement('div');
-    selBanner.className = 'callout callout-green';
-    selBanner.style.marginBottom = '12px';
-    card.appendChild(selBanner);
-
-    var layout = document.createElement('div');
-    layout.className = 'circuit-layout';
-    var circuitMount = document.createElement('div');
-    var tableWrap = document.createElement('div');
-    layout.appendChild(circuitMount);
-    layout.appendChild(tableWrap);
-    card.appendChild(layout);
-
-    var diffNote = document.createElement('div');
-    diffNote.className = 'callout callout-amber';
-    diffNote.style.marginTop = '14px';
-    diffNote.innerHTML =
-      '<div class="callout-title">How Gate-Level Differs from IC 74139</div>' +
-      '<div style="font-size:0.87rem;color:var(--text-secondary)">This 4-AND + 2-NOT decoder drives the selected line <strong>HIGH (1)</strong> and unselected lines LOW (0), with no enable input. IC 74139 uses NAND stages to produce <strong>active-low (0)</strong> outputs and adds active-low Enable 1G.</div>';
-    card.appendChild(diffNote);
-    dom.tabPanel.appendChild(card);
-
-    var ttCtrl = Engine.mountTruthTable(tableWrap, {
-      inputs: [{ id: 'B', label: 'B (MSB)' }, { id: 'A', label: 'A (LSB)' }],
-      outputs: [
-        { id: 'Y0', label: 'Y0', evalRow: function (r) { return (!r.B && !r.A) ? 1 : 0; } },
-        { id: 'Y1', label: 'Y1', evalRow: function (r) { return (!r.B && r.A) ? 1 : 0; } },
-        { id: 'Y2', label: 'Y2', evalRow: function (r) { return (r.B && !r.A) ? 1 : 0; } },
-        { id: 'Y3', label: 'Y3', evalRow: function (r) { return (r.B && r.A) ? 1 : 0; } }
-      ],
-      currentInputs: { B: d.B, A: d.A },
-      onSelectRow: function (row) {
-        cCtrl.setInputs(row);
-      }
-    });
-
-    var cCtrl = Engine.mountCircuit(circuitMount, Circuits.buildDecoder2x4GateSpec(), {
-      initialInputs: { B: d.B, A: d.A },
-      onChange: function (vals) {
-        d.B = vals.B;
-        d.A = vals.A;
-        var selIdx = (d.B << 1) | d.A;
-        selBanner.innerHTML =
-          '<div class="callout-title">Selected Line (Active High)</div>' +
-          '<div class="mono">B=' + d.B + ', A=' + d.A + ' → <strong>Y' + selIdx + ' = 1 (HIGH)</strong>, all other outputs = 0</div>';
-        ttCtrl.updateHighlight({ B: d.B, A: d.A });
-      }
-    });
-  }
-
-  function mount74139TruthTable(host, onSelect) {
+  function mountDecoderTruthTable(host, onSelect) {
     host.innerHTML = '';
     var wrap = document.createElement('div');
     wrap.className = 'tt-wrap';
     var tbl = document.createElement('table');
     tbl.className = 'truth-table';
     tbl.innerHTML =
-      '<thead><tr><th>E (1G)</th><th>B</th><th>A</th><th>Y0</th><th>Y1</th><th>Y2</th><th>Y3</th><th>Selected</th></tr></thead><tbody></tbody>';
+      '<thead><tr><th>E</th><th>A1 (MSB)</th><th>A0 (LSB)</th><th>Y0</th><th>Y1</th><th>Y2</th><th>Y3</th><th>Selected Line</th></tr></thead><tbody></tbody>';
     var tbody = tbl.querySelector('tbody') || tbl.children[1];
 
     var specRows = [
-      { E: 1, B: undefined, A: undefined, outs: [1, 1, 1, 1], label: 'None (Disabled)' },
-      { E: 0, B: 0, A: 0, outs: [0, 1, 1, 1], label: 'Y0 = 0' },
-      { E: 0, B: 0, A: 1, outs: [1, 0, 1, 1], label: 'Y1 = 0' },
-      { E: 0, B: 1, A: 0, outs: [1, 1, 0, 1], label: 'Y2 = 0' },
-      { E: 0, B: 1, A: 1, outs: [1, 1, 1, 0], label: 'Y3 = 0' }
+      { E: 0, A1: undefined, A0: undefined, outs: [0, 0, 0, 0], label: 'Disabled (All 0)' },
+      { E: 1, A1: 0, A0: 0, outs: [1, 0, 0, 0], label: 'Y0 = 1 (U2.12)' },
+      { E: 1, A1: 0, A0: 1, outs: [0, 1, 0, 0], label: 'Y1 = 1 (U2.6)' },
+      { E: 1, A1: 1, A0: 0, outs: [0, 0, 1, 0], label: 'Y2 = 1 (U2.8)' },
+      { E: 1, A1: 1, A0: 1, outs: [0, 0, 0, 1], label: 'Y3 = 1 (U3.12)' }
     ];
 
     var rowRefs = specRows.map(function (sr) {
       var tr = document.createElement('tr');
       tr.innerHTML =
         '<td><span class="bit-pill bit-' + sr.E + '">' + sr.E + '</span></td>' +
-        '<td>' + (sr.B === undefined ? 'X' : '<span class="bit-pill bit-' + sr.B + '">' + sr.B + '</span>') + '</td>' +
-        '<td>' + (sr.A === undefined ? 'X' : '<span class="bit-pill bit-' + sr.A + '">' + sr.A + '</span>') + '</td>' +
+        '<td>' + (sr.A1 === undefined ? 'X' : '<span class="bit-pill bit-' + sr.A1 + '">' + sr.A1 + '</span>') + '</td>' +
+        '<td>' + (sr.A0 === undefined ? 'X' : '<span class="bit-pill bit-' + sr.A0 + '">' + sr.A0 + '</span>') + '</td>' +
         sr.outs.map(function (o) { return '<td><span class="bit-pill bit-' + o + '">' + o + '</span></td>'; }).join('') +
         '<td><strong>' + sr.label + '</strong></td>';
       if (onSelect) {
         tr.addEventListener('click', function () {
-          onSelect({ E: sr.E, B: sr.B, A: sr.A });
+          onSelect({ E: sr.E, A1: sr.A1, A0: sr.A0 });
         });
       }
       tbody.appendChild(tr);
@@ -3140,13 +2693,87 @@
     return {
       update: function (cur) {
         rowRefs.forEach(function (ref) {
-          var match = cur.E === 1
-            ? ref.sr.E === 1
-            : (ref.sr.E === 0 && ref.sr.B === cur.B && ref.sr.A === cur.A);
+          var match = cur.E === 0
+            ? ref.sr.E === 0
+            : (ref.sr.E === 1 && ref.sr.A1 === cur.A1 && ref.sr.A0 === cur.A0);
           ref.tr.classList.toggle('is-current-row', match);
         });
       }
     };
+  }
+
+  function renderDecoderCircuitTab() {
+    var d = state.decoder10;
+    var card = document.createElement('div');
+    card.className = 'lab-card';
+    card.innerHTML =
+      '<div class="lab-card-header"><h3 class="section-title">2×4 Line Decoder (U1=7404, U2=7411, U3=7411)</h3>' +
+      '<span class="section-tag">Active-HIGH Enable E &amp; Outputs Y0–Y3</span></div>';
+
+    var selBanner = document.createElement('div');
+    selBanner.className = 'callout callout-green';
+    selBanner.style.marginBottom = '12px';
+    card.appendChild(selBanner);
+
+    var circuitMount = document.createElement('div');
+    circuitMount.style.marginBottom = '12px';
+    card.appendChild(circuitMount);
+
+    var ledBank = document.createElement('div');
+    ledBank.className = 'led-bank';
+    ledBank.style.marginBottom = '14px';
+    card.appendChild(ledBank);
+
+    var tableWrap = document.createElement('div');
+    card.appendChild(tableWrap);
+
+    var noteBox = document.createElement('div');
+    noteBox.className = 'callout';
+    noteBox.style.marginTop = '14px';
+    noteBox.innerHTML =
+      '<div class="callout-title" style="color:var(--accent-cyan)">Hardware Mapping (U1=7404, U2=7411, U3=7411)</div>' +
+      '<div style="font-size:0.87rem;color:var(--text-secondary)">Y0–Y2 use all three 3-input AND gates of U2 (pins 12, 6, 8) and Y3 uses Gate 1 of U3 (pin 12). Unused gates on U3 are left empty. Each output drives an LED via 330Ω to GND.</div>';
+    card.appendChild(noteBox);
+    dom.tabPanel.appendChild(card);
+
+    var ttCtrl = mountDecoderTruthTable(tableWrap, function (row) {
+      var next = {
+        E: row.E,
+        A1: row.A1 === undefined ? d.A1 : row.A1,
+        A0: row.A0 === undefined ? d.A0 : row.A0
+      };
+      cCtrl.setInputs(next);
+    });
+
+    var cCtrl = Engine.mountCircuit(circuitMount, Circuits.buildDecoder2x4GateSpec(), {
+      initialInputs: { E: d.E, A1: d.A1, A0: d.A0 },
+      onChange: function (vals) {
+        d.E = vals.E;
+        d.A1 = vals.A1;
+        d.A0 = vals.A0;
+        var outs = evalDecoderOutputs(d.E, d.A1, d.A0);
+        var selIdx = d.E ? ((d.A1 << 1) | d.A0) : -1;
+
+        if (!d.E) {
+          selBanner.className = 'callout callout-amber';
+          selBanner.innerHTML =
+            '<div class="callout-title">Decoder Disabled (E = 0)</div>' +
+            '<div class="mono">E = 0 forces every 3-input AND gate (U2 &amp; U3) LOW — outputs <strong>Y0 = Y1 = Y2 = Y3 = 0</strong>.</div>';
+        } else {
+          selBanner.className = 'callout callout-green';
+          selBanner.innerHTML =
+            '<div class="callout-title">Selected Output Line (Active HIGH)</div>' +
+            '<div class="mono">E=1, A1=' + d.A1 + ', A0=' + d.A0 + ' (A1A0=' + d.A1 + d.A0 + '₂ = ' + selIdx + ') → <strong>Y' + selIdx + ' (' + DECODER_OUT_PINS[selIdx] + ') = 1</strong>, all other outputs = 0</div>';
+        }
+
+        ledBank.innerHTML = '';
+        outs.forEach(function (val, idx) {
+          ledBank.appendChild(makeLedPill('Y' + idx, DECODER_OUT_PINS[idx], val, idx === selIdx));
+        });
+
+        ttCtrl.update(d);
+      }
+    });
   }
 
   function renderDecoderTruthTableTab() {
@@ -3154,10 +2781,10 @@
     var ctrlCard = document.createElement('div');
     ctrlCard.className = 'lab-card';
     ctrlCard.innerHTML =
-      '<div class="lab-card-header"><h3 class="section-title">2×4 Decoder Truth Table Comparison</h3><span class="section-tag">Active-Low (74139) vs Active-High (Gates)</span></div>';
+      '<div class="lab-card-header"><h3 class="section-title">2×4 Decoder Truth Table (With Enable E)</h3><span class="section-tag">IC 7404 + 2 × IC 7411</span></div>';
 
-    var tt74139Ctrl;
-    var ttGateCtrl;
+    var ttCtrl;
+    var eqCtrl;
 
     var barEl = document.createElement('div');
     barEl.className = 'circuit-controls-bar';
@@ -3166,9 +2793,9 @@
 
     var btns = {};
     [
-      { key: 'E', label: 'Enable E (1G)' },
-      { key: 'B', label: 'B (MSB)' },
-      { key: 'A', label: 'A (LSB)' }
+      { key: 'E', label: 'Enable E' },
+      { key: 'A1', label: 'A1 (MSB)' },
+      { key: 'A0', label: 'A0 (LSB)' }
     ].forEach(function (item) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -3187,11 +2814,11 @@
     nextBtn.className = 'action-btn';
     nextBtn.textContent = 'Next Input Row';
     nextBtn.addEventListener('click', function () {
-      var cur = (d.E << 2) | (d.B << 1) | d.A;
+      var cur = (d.E << 2) | (d.A1 << 1) | d.A0;
       var nxt = (cur + 1) & 7;
       d.E = (nxt >> 2) & 1;
-      d.B = (nxt >> 1) & 1;
-      d.A = nxt & 1;
+      d.A1 = (nxt >> 1) & 1;
+      d.A0 = nxt & 1;
       syncBarToDecoder();
     });
 
@@ -3199,12 +2826,12 @@
     barEl.appendChild(nextBtn);
 
     function syncBarToDecoder() {
-      ['E', 'B', 'A'].forEach(function (k) {
+      ['E', 'A1', 'A0'].forEach(function (k) {
         btns[k].setAttribute('data-state', String(d[k]));
         btns[k].querySelector('.switch-badge').textContent = String(d[k]);
       });
-      if (tt74139Ctrl) tt74139Ctrl.update(d);
-      if (ttGateCtrl) ttGateCtrl.updateHighlight({ B: d.B, A: d.A });
+      if (ttCtrl) ttCtrl.update(d);
+      if (eqCtrl) eqCtrl.updateHighlight({ E: d.E, A1: d.A1, A0: d.A0 });
     }
 
     ctrlCard.appendChild(barEl);
@@ -3213,35 +2840,36 @@
     grid.className = 'grid-2';
 
     var leftBox = document.createElement('div');
-    leftBox.innerHTML = '<h4 style="margin:0 0 8px">IC 74139 (Active-Low, with Enable 1G)</h4>';
+    leftBox.innerHTML = '<h4 style="margin:0 0 8px">Condensed Table (Includes E = 0 Row)</h4>';
     var host1 = document.createElement('div');
     leftBox.appendChild(host1);
-    tt74139Ctrl = mount74139TruthTable(host1, function (row) {
+    ttCtrl = mountDecoderTruthTable(host1, function (row) {
       d.E = row.E;
-      if (row.B !== undefined) d.B = row.B;
-      if (row.A !== undefined) d.A = row.A;
+      if (row.A1 !== undefined) d.A1 = row.A1;
+      if (row.A0 !== undefined) d.A0 = row.A0;
       syncBarToDecoder();
     });
 
     var rightBox = document.createElement('div');
-    rightBox.innerHTML = '<h4 style="margin:0 0 8px">Gate-Level (4 AND + 2 NOT, Active-High)</h4>';
+    rightBox.innerHTML = '<h4 style="margin:0 0 8px">Full 8-Row Truth Table (E, A1, A0)</h4>';
     var host2 = document.createElement('div');
     rightBox.appendChild(host2);
-    ttGateCtrl = Engine.mountTruthTable(host2, {
-      inputs: [{ id: 'B', label: 'B' }, { id: 'A', label: 'A' }],
+    eqCtrl = Engine.mountTruthTable(host2, {
+      inputs: [{ id: 'E', label: 'E' }, { id: 'A1', label: 'A1' }, { id: 'A0', label: 'A0' }],
       outputs: [
-        { id: 'Y0', label: 'Y0', evalRow: function (r) { return (!r.B && !r.A) ? 1 : 0; } },
-        { id: 'Y1', label: 'Y1', evalRow: function (r) { return (!r.B && r.A) ? 1 : 0; } },
-        { id: 'Y2', label: 'Y2', evalRow: function (r) { return (r.B && !r.A) ? 1 : 0; } },
-        { id: 'Y3', label: 'Y3', evalRow: function (r) { return (r.B && r.A) ? 1 : 0; } }
+        { id: 'Y0', label: 'Y0', evalRow: function (r) { return (r.E && !r.A1 && !r.A0) ? 1 : 0; } },
+        { id: 'Y1', label: 'Y1', evalRow: function (r) { return (r.E && !r.A1 && r.A0) ? 1 : 0; } },
+        { id: 'Y2', label: 'Y2', evalRow: function (r) { return (r.E && r.A1 && !r.A0) ? 1 : 0; } },
+        { id: 'Y3', label: 'Y3', evalRow: function (r) { return (r.E && r.A1 && r.A0) ? 1 : 0; } }
       ],
-      currentInputs: { B: d.B, A: d.A },
+      currentInputs: { E: d.E, A1: d.A1, A0: d.A0 },
       onSelectRow: function (row) {
-        d.B = row.B;
-        d.A = row.A;
+        d.E = row.E;
+        d.A1 = row.A1;
+        d.A0 = row.A0;
         syncBarToDecoder();
       },
-      hint: 'Active-high outputs are exact complements of enabled 74139 outputs.'
+      hint: 'Every E = 0 row produces Y0 = Y1 = Y2 = Y3 = 0.'
     });
 
     grid.appendChild(leftBox);
@@ -3680,12 +3308,25 @@
         code +
         ' (' +
         icInfo.pinCount +
-        '-pin): VCC = Pin ' +
+        '-pin): ' +
+        (vPin ? vPin.name : 'VCC') +
+        ' = Pin ' +
         (vPin ? vPin.pin : '?') +
-        ' (+5V), GND = Pin ' +
+        ' (+5V), ' +
+        (gPin ? gPin.name : 'GND') +
+        ' = Pin ' +
         (gPin ? gPin.pin : '?')
       );
     }).filter(Boolean).join('<br>');
+
+    var extraCheck1 = exp.id === 9
+      ? '<li>Are CLK INHIBIT (Pin 13) and RESET (Pin 15) tied firmly (CMOS chip: never leave pins 13, 14 and 15 floating)?</li>'
+      : exp.id === 10
+        ? '<li>Is active-HIGH Enable E set to 1 (+5V) when testing decoded outputs Y0–Y3?</li>'
+        : '<li>Are active-low Enable / Strobe / Reset pins tied to GND when expected?</li>';
+    var extraCheck2 = exp.id === 10
+      ? '<li>Are unused gates on U3 (7411) left empty/unwired while U1/U2 inputs stay driven?</li>'
+      : '<li>Are unused inputs tied properly (never left floating in TTL)?</li>';
 
     var bbCard = document.createElement('div');
     bbCard.className = 'lab-card';
@@ -3701,10 +3342,10 @@
       '<div class="callout callout-amber">' +
       '<div class="callout-title">Output Stuck? Check These 4 Things</div>' +
       '<ul style="margin:6px 0 0;padding-left:18px;font-size:0.85rem;color:var(--text-secondary);display:flex;flex-direction:column;gap:4px;">' +
-      '<li>Did you wire BOTH VCC (+5V) and GND (0V) to the exact pins above?</li>' +
+      '<li>Did you wire BOTH VCC/VDD (+5V) and GND/VSS (0V) to the exact pins above?</li>' +
       '<li>Is the notch facing the same direction on all ICs on the board?</li>' +
-      '<li>Are active-low Enable / Strobe / Reset pins tied to GND when expected?</li>' +
-      '<li>Are unused inputs tied properly (never left floating in TTL)?</li>' +
+      extraCheck1 +
+      extraCheck2 +
       '</ul></div></div>';
     dom.tabPanel.appendChild(bbCard);
   }
@@ -3803,8 +3444,8 @@
     var variants = ICMapSpecs.getICMapVariants(exp.id, state, {
       compute7483: compute7483,
       computeAddSub4: computeAddSub4,
-      step7490Clock: step7490Clock,
-      eval74139Outputs: eval74139Outputs
+      step4017Clock: step4017Clock,
+      evalDecoderOutputs: evalDecoderOutputs
     });
     if (!variants || variants.length === 0) return;
 

@@ -687,21 +687,25 @@
     }
 
     /* =======================================================
-       EXP 8: 2x1 MUX (Gates) & 4x1 MUX (IC 74153)
+       EXP 8: 2x1 MUX (Gates) & 4x1 MUX (Gates: 7404, 7408 x2, 7432)
        ======================================================= */
     if (expId === 8) {
-      var muxGateChips = [{ ref: 'U1', ic: '7404' }, { ref: 'U2', ic: '7408' }, { ref: 'U3', ic: '7432' }];
-      var muxIcChips = [{ ref: 'U1', ic: '74153' }];
+      var mux2Chips = [{ ref: 'U1', ic: '7404' }, { ref: 'U2', ic: '7408' }, { ref: 'U3', ic: '7432' }];
+      var mux4Chips = [
+        { ref: 'U1', ic: '7404' },
+        { ref: 'U2', ic: '7408' },
+        { ref: 'U3', ic: '7408' },
+        { ref: 'U4', ic: '7432' }
+      ];
       return [
         {
           key: 'mux-2x1-gates',
           label: '2×1 MUX (Gates: 7404, 7408, 7432)',
           title: 'Exp 8 — 2×1 MUX Gate-Level IC Map',
-          diagramNote: 'Note: 4×1 MUX gate-level and IC 74157 breadboard netlists are TODO (not specified in netlist list; 2×1 gate-level and 4×1 IC 74153 are shown).',
-          chips: muxGateChips,
+          chips: mux2Chips,
           switches: [{ id: 'I0', label: 'I0' }, { id: 'I1', label: 'I1' }, { id: 'S', label: 'S' }],
           leds: [{ id: 'Y', label: 'Y' }],
-          nets: standardPowerNets(muxGateChips).concat([
+          nets: standardPowerNets(mux2Chips).concat([
             {
               id: 'in-S', name: 'Select S', colorType: 'input', switchId: 'S', signalKey: 'S',
               fromText: 'Switch S', toText: 'U1.1, U2.5', pins: [{ ref: 'U1', pin: 1 }, { ref: 'U2', pin: 5 }]
@@ -747,46 +751,115 @@
           }
         },
         {
-          key: 'mux-4x1-74153',
-          label: '4×1 MUX (IC 74153, 1st half)',
-          title: 'Exp 8 — 4×1 MUX (U1 = 74153, 1st half)',
-          chips: muxIcChips,
+          key: 'mux-4x1-gates',
+          label: '4×1 MUX (Gates: U1=7404, U2=7408, U3=7408, U4=7432)',
+          title: 'Exp 8 — 4×1 MUX Gate-Level IC Map',
+          chips: mux4Chips,
           switches: [
             { id: 'S1', label: 'S1' }, { id: 'S0', label: 'S0' },
             { id: 'I0', label: 'I0' }, { id: 'I1', label: 'I1' }, { id: 'I2', label: 'I2' }, { id: 'I3', label: 'I3' }
           ],
           leds: [{ id: 'Y', label: 'Y' }],
-          nets: standardPowerNets(muxIcChips, { U1: 16 }, { U1: 8 }).concat([
+          nets: standardPowerNets(mux4Chips).concat([
             {
-              id: 'gnd-1G', name: 'Enable 1G (Active-Low → GND)', colorType: 'gnd',
-              fromText: 'GND Rail', toText: 'U1.1 (1G)', pins: [{ ref: 'U1', pin: 1 }]
+              id: 'in-S0', name: 'Select S0', colorType: 'input', switchId: 'S0', signalKey: 'S0',
+              fromText: 'Switch S0', toText: 'U1.1, U2.5, U2.13',
+              pins: [{ ref: 'U1', pin: 1 }, { ref: 'U2', pin: 5 }, { ref: 'U2', pin: 13 }]
             },
-            { id: 'in-S0', name: 'Select S0 (LSB)', colorType: 'input', switchId: 'S0', signalKey: 'S0', fromText: 'Switch S0', toText: 'U1.14 (A)', pins: [{ ref: 'U1', pin: 14 }] },
-            { id: 'in-S1', name: 'Select S1 (MSB)', colorType: 'input', switchId: 'S1', signalKey: 'S1', fromText: 'Switch S1', toText: 'U1.2 (B)', pins: [{ ref: 'U1', pin: 2 }] },
-            { id: 'in-I0', name: 'Input I0 (1C0)', colorType: 'input', switchId: 'I0', signalKey: 'I0', fromText: 'Switch I0', toText: 'U1.6 (1C0)', pins: [{ ref: 'U1', pin: 6 }] },
-            { id: 'in-I1', name: 'Input I1 (1C1)', colorType: 'input', switchId: 'I1', signalKey: 'I1', fromText: 'Switch I1', toText: 'U1.5 (1C1)', pins: [{ ref: 'U1', pin: 5 }] },
-            { id: 'in-I2', name: 'Input I2 (1C2)', colorType: 'input', switchId: 'I2', signalKey: 'I2', fromText: 'Switch I2', toText: 'U1.4 (1C2)', pins: [{ ref: 'U1', pin: 4 }] },
-            { id: 'in-I3', name: 'Input I3 (1C3)', colorType: 'input', switchId: 'I3', signalKey: 'I3', fromText: 'Switch I3', toText: 'U1.3 (1C3)', pins: [{ ref: 'U1', pin: 3 }] },
-            { id: 'out-Y', name: 'Output Y (1Y)', colorType: 'output', ledId: 'Y', signalKey: 'Y', fromText: 'U1.7 (1Y)', toText: 'LED Y (via 330Ω → GND)', fromPin: { ref: 'U1', pin: 7 } }
+            {
+              id: 'in-S1', name: 'Select S1', colorType: 'input', switchId: 'S1', signalKey: 'S1',
+              fromText: 'Switch S1', toText: 'U1.3, U2.9, U2.12',
+              pins: [{ ref: 'U1', pin: 3 }, { ref: 'U2', pin: 9 }, { ref: 'U2', pin: 12 }]
+            },
+            { id: 'in-I0', name: 'Data I0', colorType: 'input', switchId: 'I0', signalKey: 'I0', fromText: 'Switch I0', toText: 'U3.2', pins: [{ ref: 'U3', pin: 2 }] },
+            { id: 'in-I1', name: 'Data I1', colorType: 'input', switchId: 'I1', signalKey: 'I1', fromText: 'Switch I1', toText: 'U3.5', pins: [{ ref: 'U3', pin: 5 }] },
+            { id: 'in-I2', name: 'Data I2', colorType: 'input', switchId: 'I2', signalKey: 'I2', fromText: 'Switch I2', toText: 'U3.10', pins: [{ ref: 'U3', pin: 10 }] },
+            { id: 'in-I3', name: 'Data I3', colorType: 'input', switchId: 'I3', signalKey: 'I3', fromText: 'Switch I3', toText: 'U3.13', pins: [{ ref: 'U3', pin: 13 }] },
+            {
+              id: 'n-s0not', name: "S0' (U1.2 → U2.2, U2.10)", colorType: 'inter', signalKey: 's0not',
+              fromText: 'U1.2', toText: 'U2.2, U2.10',
+              fromPin: { ref: 'U1', pin: 2 }, toPins: [{ ref: 'U2', pin: 2 }, { ref: 'U2', pin: 10 }]
+            },
+            {
+              id: 'n-s1not', name: "S1' (U1.4 → U2.1, U2.4)", colorType: 'inter', signalKey: 's1not',
+              fromText: 'U1.4', toText: 'U2.1, U2.4',
+              fromPin: { ref: 'U1', pin: 4 }, toPins: [{ ref: 'U2', pin: 1 }, { ref: 'U2', pin: 4 }]
+            },
+            {
+              id: 'n-d0', name: "D0 = S1'·S0' (U2.3 → U3.1)", colorType: 'inter', signalKey: 'd0',
+              fromText: 'U2.3', toText: 'U3.1', fromPin: { ref: 'U2', pin: 3 }, toPins: [{ ref: 'U3', pin: 1 }]
+            },
+            {
+              id: 'n-d1', name: "D1 = S1'·S0 (U2.6 → U3.4)", colorType: 'inter', signalKey: 'd1',
+              fromText: 'U2.6', toText: 'U3.4', fromPin: { ref: 'U2', pin: 6 }, toPins: [{ ref: 'U3', pin: 4 }]
+            },
+            {
+              id: 'n-d2', name: "D2 = S1·S0' (U2.8 → U3.9)", colorType: 'inter', signalKey: 'd2',
+              fromText: 'U2.8', toText: 'U3.9', fromPin: { ref: 'U2', pin: 8 }, toPins: [{ ref: 'U3', pin: 9 }]
+            },
+            {
+              id: 'n-d3', name: 'D3 = S1·S0 (U2.11 → U3.12)', colorType: 'inter', signalKey: 'd3',
+              fromText: 'U2.11', toText: 'U3.12', fromPin: { ref: 'U2', pin: 11 }, toPins: [{ ref: 'U3', pin: 12 }]
+            },
+            {
+              id: 'n-t0', name: 'T0 = D0·I0 (U3.3 → U4.1)', colorType: 'inter', signalKey: 't0',
+              fromText: 'U3.3', toText: 'U4.1', fromPin: { ref: 'U3', pin: 3 }, toPins: [{ ref: 'U4', pin: 1 }]
+            },
+            {
+              id: 'n-t1', name: 'T1 = D1·I1 (U3.6 → U4.2)', colorType: 'inter', signalKey: 't1',
+              fromText: 'U3.6', toText: 'U4.2', fromPin: { ref: 'U3', pin: 6 }, toPins: [{ ref: 'U4', pin: 2 }]
+            },
+            {
+              id: 'n-t2', name: 'T2 = D2·I2 (U3.8 → U4.4)', colorType: 'inter', signalKey: 't2',
+              fromText: 'U3.8', toText: 'U4.4', fromPin: { ref: 'U3', pin: 8 }, toPins: [{ ref: 'U4', pin: 4 }]
+            },
+            {
+              id: 'n-t3', name: 'T3 = D3·I3 (U3.11 → U4.5)', colorType: 'inter', signalKey: 't3',
+              fromText: 'U3.11', toText: 'U4.5', fromPin: { ref: 'U3', pin: 11 }, toPins: [{ ref: 'U4', pin: 5 }]
+            },
+            {
+              id: 'n-or01', name: 'T0 + T1 (U4.3 → U4.9)', colorType: 'inter', signalKey: 'or01',
+              fromText: 'U4.3', toText: 'U4.9', fromPin: { ref: 'U4', pin: 3 }, toPins: [{ ref: 'U4', pin: 9 }]
+            },
+            {
+              id: 'n-or23', name: 'T2 + T3 (U4.6 → U4.10)', colorType: 'inter', signalKey: 'or23',
+              fromText: 'U4.6', toText: 'U4.10', fromPin: { ref: 'U4', pin: 6 }, toPins: [{ ref: 'U4', pin: 10 }]
+            },
+            {
+              id: 'out-Y', name: 'Output Y', colorType: 'output', ledId: 'Y', signalKey: 'Y',
+              fromText: 'U4.8', toText: 'LED Y (via 330Ω → GND)', fromPin: { ref: 'U4', pin: 8 }
+            }
           ]),
-          checkPrefix: 'exp8:74153',
+          checkPrefix: 'exp8:4x1gates',
           onToggleInput: function (swId) {
-            var ii = state.mux.icInputs;
-            if (swId === 'S0') ii.a74153 = ii.a74153 ? 0 : 1;
-            else if (swId === 'S1') ii.b74153 = ii.b74153 ? 0 : 1;
-            else if (swId === 'I0') ii.c0 = ii.c0 ? 0 : 1;
-            else if (swId === 'I1') ii.c1 = ii.c1 ? 0 : 1;
-            else if (swId === 'I2') ii.c2 = ii.c2 ? 0 : 1;
-            else if (swId === 'I3') ii.c3 = ii.c3 ? 0 : 1;
+            state.mux.gateInputs[swId] = state.mux.gateInputs[swId] ? 0 : 1;
           },
           evaluateSignals: function () {
-            var ii = state.mux.icInputs;
-            var sel = (ii.b74153 << 1) | ii.a74153;
-            var arr = [ii.c0, ii.c1, ii.c2, ii.c3];
+            var gi = state.mux.gateInputs;
+            var s0 = gi.S0 ? 1 : 0;
+            var s1 = gi.S1 ? 1 : 0;
+            var i0 = gi.I0 ? 1 : 0;
+            var i1 = gi.I1 ? 1 : 0;
+            var i2 = gi.I2 ? 1 : 0;
+            var i3 = gi.I3 ? 1 : 0;
+            var s0not = s0 ? 0 : 1;
+            var s1not = s1 ? 0 : 1;
+            var d0 = s1not & s0not;
+            var d1 = s1not & s0;
+            var d2 = s1 & s0not;
+            var d3 = s1 & s0;
+            var t0 = d0 & i0;
+            var t1 = d1 & i1;
+            var t2 = d2 & i2;
+            var t3 = d3 & i3;
+            var or01 = (t0 | t1) ? 1 : 0;
+            var or23 = (t2 | t3) ? 1 : 0;
             return {
-              S0: ii.a74153, S1: ii.b74153,
-              I0: ii.c0, I1: ii.c1, I2: ii.c2, I3: ii.c3,
-              Y: arr[sel] ? 1 : 0
+              S0: s0, S1: s1, I0: i0, I1: i1, I2: i2, I3: i3,
+              s0not: s0not, s1not: s1not,
+              d0: d0, d1: d1, d2: d2, d3: d3,
+              t0: t0, t1: t1, t2: t2, t3: t3,
+              or01: or01, or23: or23, Y: (or01 | or23) ? 1 : 0
             };
           }
         }
@@ -794,129 +867,166 @@
     }
 
     /* =======================================================
-       EXP 9: MOD-10 / BCD Counter (U1 = 7490)
+       EXP 9: Decade / Johnson Counter (U1 = 4017)
        ======================================================= */
     if (expId === 9) {
-      var chips9 = [{ ref: 'U1', ic: '7490' }];
-      var basePower9 = standardPowerNets(chips9, { U1: 5 }, { U1: 10 });
-      var commonSignalNets9 = [
-        {
-          id: 'in-CLK', name: 'Clock Pulse', colorType: 'input', switchId: 'CLK', signalKey: 'CLK',
-          fromText: 'Clock Switch / Pulser', toText: 'U1.14 (INA)', pins: [{ ref: 'U1', pin: 14 }]
-        },
-        {
-          id: 'n-qa-inb', name: 'QA → INB Cascade (U1.12 → U1.1)', colorType: 'inter', signalKey: 'QA',
-          fromText: 'U1.12 (QA)', toText: 'U1.1 (INB)', fromPin: { ref: 'U1', pin: 12 }, toPins: [{ ref: 'U1', pin: 1 }]
-        },
-        { id: 'out-QA', name: 'QA (LSB)', colorType: 'output', ledId: 'QA', signalKey: 'QA', fromText: 'U1.12', toText: 'LED QA (via 330Ω → GND)', fromPin: { ref: 'U1', pin: 12 } },
-        { id: 'out-QB', name: 'QB', colorType: 'output', ledId: 'QB', signalKey: 'QB', fromText: 'U1.9', toText: 'LED QB (via 330Ω → GND)', fromPin: { ref: 'U1', pin: 9 } },
-        { id: 'out-QC', name: 'QC', colorType: 'output', ledId: 'QC', signalKey: 'QC', fromText: 'U1.8', toText: 'LED QC (via 330Ω → GND)', fromPin: { ref: 'U1', pin: 8 } },
-        { id: 'out-QD', name: 'QD (MSB)', colorType: 'output', ledId: 'QD', signalKey: 'QD', fromText: 'U1.11', toText: 'LED QD (via 330Ω → GND)', fromPin: { ref: 'U1', pin: 11 } }
+      var chips9 = [{ ref: 'U1', ic: '4017' }];
+      var basePower9 = standardPowerNets(chips9, { U1: 16 }, { U1: 8 });
+      var commonOutputs9 = [
+        { id: 'out-Q0', name: 'Q0 (Count 0)', colorType: 'output', ledId: 'Q0', signalKey: 'Q0', fromText: 'U1.3 (Q0)', toText: 'LED Q0 (via 330Ω → GND)', fromPin: { ref: 'U1', pin: 3 } },
+        { id: 'out-Q1', name: 'Q1 (Count 1)', colorType: 'output', ledId: 'Q1', signalKey: 'Q1', fromText: 'U1.2 (Q1)', toText: 'LED Q1 (via 330Ω → GND)', fromPin: { ref: 'U1', pin: 2 } },
+        { id: 'out-Q2', name: 'Q2 (Count 2)', colorType: 'output', ledId: 'Q2', signalKey: 'Q2', fromText: 'U1.4 (Q2)', toText: 'LED Q2 (via 330Ω → GND)', fromPin: { ref: 'U1', pin: 4 } },
+        { id: 'out-Q3', name: 'Q3 (Count 3)', colorType: 'output', ledId: 'Q3', signalKey: 'Q3', fromText: 'U1.7 (Q3)', toText: 'LED Q3 (via 330Ω → GND)', fromPin: { ref: 'U1', pin: 7 } },
+        { id: 'out-Q4', name: 'Q4 (Count 4)', colorType: 'output', ledId: 'Q4', signalKey: 'Q4', fromText: 'U1.10 (Q4)', toText: 'LED Q4 (via 330Ω → GND)', fromPin: { ref: 'U1', pin: 10 } },
+        { id: 'out-Q5', name: 'Q5 (Count 5)', colorType: 'output', ledId: 'Q5', signalKey: 'Q5', fromText: 'U1.1 (Q5)', toText: 'LED Q5 (via 330Ω → GND)', fromPin: { ref: 'U1', pin: 1 } },
+        { id: 'out-Q6', name: 'Q6 (Count 6)', colorType: 'output', ledId: 'Q6', signalKey: 'Q6', fromText: 'U1.5 (Q6)', toText: 'LED Q6 (via 330Ω → GND)', fromPin: { ref: 'U1', pin: 5 } },
+        { id: 'out-Q7', name: 'Q7 (Count 7)', colorType: 'output', ledId: 'Q7', signalKey: 'Q7', fromText: 'U1.6 (Q7)', toText: 'LED Q7 (via 330Ω → GND)', fromPin: { ref: 'U1', pin: 6 } },
+        { id: 'out-Q8', name: 'Q8 (Count 8)', colorType: 'output', ledId: 'Q8', signalKey: 'Q8', fromText: 'U1.9 (Q8)', toText: 'LED Q8 (via 330Ω → GND)', fromPin: { ref: 'U1', pin: 9 } },
+        { id: 'out-Q9', name: 'Q9 (Count 9)', colorType: 'output', ledId: 'Q9', signalKey: 'Q9', fromText: 'U1.11 (Q9)', toText: 'LED Q9 (via 330Ω → GND)', fromPin: { ref: 'U1', pin: 11 } }
+      ];
+      var leds9 = [
+        { id: 'Q0', label: 'Q0' }, { id: 'Q1', label: 'Q1' }, { id: 'Q2', label: 'Q2' }, { id: 'Q3', label: 'Q3' }, { id: 'Q4', label: 'Q4' },
+        { id: 'Q5', label: 'Q5' }, { id: 'Q6', label: 'Q6' }, { id: 'Q7', label: 'Q7' }, { id: 'Q8', label: 'Q8' }, { id: 'Q9', label: 'Q9' }
       ];
 
       return [
         {
           key: 'count',
-          label: 'Counting Mode (R0 & R9 → GND)',
-          title: 'Exp 9 — IC 7490 MOD-10 Counting Wiring',
-          diagramNote: 'Live Mode Tip: Click the CLK switch on the left to send a clock pulse and watch QA–QD count 0→9→0.',
+          label: 'Counting Mode (Pins 13, 15 → GND)',
+          title: 'Exp 9 — IC 4017 Decade Counter Counting Wiring',
+          diagramNote: 'CMOS chip: never leave pins 13, 14 and 15 floating. Live Mode Tip: Click CLK on the left to send a rising clock pulse and step Q0–Q9.',
           chips: chips9,
           switches: [{ id: 'CLK', label: 'CLK' }],
-          leds: [{ id: 'QD', label: 'QD' }, { id: 'QC', label: 'QC' }, { id: 'QB', label: 'QB' }, { id: 'QA', label: 'QA' }],
+          leds: leds9,
           nets: basePower9.concat([
             {
-              id: 'gnd-rst', name: 'R0(1), R0(2), R9(1), R9(2) → GND', colorType: 'gnd',
-              fromText: 'GND Rail', toText: 'U1.2, U1.3, U1.6, U1.7',
-              pins: [{ ref: 'U1', pin: 2 }, { ref: 'U1', pin: 3 }, { ref: 'U1', pin: 6 }, { ref: 'U1', pin: 7 }]
+              id: 'gnd-inh', name: 'CLK INHIBIT → GND', colorType: 'gnd',
+              fromText: 'GND Rail', toText: 'U1.13 (CLK INHIBIT)',
+              pins: [{ ref: 'U1', pin: 13 }]
+            },
+            {
+              id: 'gnd-rst', name: 'RESET → GND (Counting)', colorType: 'gnd',
+              fromText: 'GND Rail', toText: 'U1.15 (RESET)',
+              pins: [{ ref: 'U1', pin: 15 }]
+            },
+            {
+              id: 'in-CLK', name: 'Clock Input (Rising Edge)', colorType: 'input', switchId: 'CLK', signalKey: 'CLK',
+              fromText: 'Clock Switch / Pulser', toText: 'U1.14 (CLK)',
+              pins: [{ ref: 'U1', pin: 14 }]
             }
-          ]).concat(commonSignalNets9),
+          ]).concat(commonOutputs9),
           checkPrefix: 'exp9:count',
           onToggleInput: function (swId) {
             if (swId === 'CLK') {
-              helpers.step7490Clock();
+              helpers.step4017Clock();
             }
           },
           evaluateSignals: function () {
-            var v = state.counter90.count;
-            return {
-              CLK: 1,
-              QA: v & 1,
-              QB: (v >> 1) & 1,
-              QC: (v >> 2) & 1,
-              QD: (v >> 3) & 1
-            };
+            var v = state.counter4017.reset ? 0 : state.counter4017.count;
+            var res = { CLK: 1 };
+            for (var i = 0; i < 10; i++) res['Q' + i] = (v === i) ? 1 : 0;
+            return res;
           }
         },
         {
           key: 'reset',
-          label: 'Reset Variant (Pins 2, 3 → +5V)',
-          title: 'Exp 9 — IC 7490 Asynchronous Reset-to-0000 Variant',
-          diagramNote: 'Reset Mode: Pins 2 (R0(1)) and 3 (R0(2)) are wired to +5V (red) while pins 6 & 7 remain at GND — forcing QD QC QB QA = 0000.',
+          label: 'Reset Mode (Pin 15 → +5V)',
+          title: 'Exp 9 — IC 4017 Asynchronous Reset-to-Q0 Wiring',
+          diagramNote: 'CMOS chip: never leave pins 13, 14 and 15 floating. Reset Mode: Pin 15 (RESET) is tied to +5V (red) so Q0 stays HIGH (1) and Q1–Q9 stay LOW (0).',
           chips: chips9,
           switches: [{ id: 'CLK', label: 'CLK' }],
-          leds: [{ id: 'QD', label: 'QD' }, { id: 'QC', label: 'QC' }, { id: 'QB', label: 'QB' }, { id: 'QA', label: 'QA' }],
+          leds: leds9,
           nets: basePower9.concat([
             {
-              id: 'vcc-r0', name: 'Reset R0(1), R0(2) → +5V', colorType: 'vcc',
-              fromText: '+5V Rail', toText: 'U1.2, U1.3 (R0 HIGH → Reset 0000)',
-              pins: [{ ref: 'U1', pin: 2 }, { ref: 'U1', pin: 3 }]
+              id: 'gnd-inh', name: 'CLK INHIBIT → GND', colorType: 'gnd',
+              fromText: 'GND Rail', toText: 'U1.13 (CLK INHIBIT)',
+              pins: [{ ref: 'U1', pin: 13 }]
             },
             {
-              id: 'gnd-r9', name: 'Set-9 R9(1), R9(2) → GND', colorType: 'gnd',
-              fromText: 'GND Rail', toText: 'U1.6, U1.7',
-              pins: [{ ref: 'U1', pin: 6 }, { ref: 'U1', pin: 7 }]
+              id: 'vcc-rst', name: 'RESET → +5V (Force Q0=1)', colorType: 'vcc',
+              fromText: '+5V Rail', toText: 'U1.15 (RESET HIGH → Q0=1)',
+              pins: [{ ref: 'U1', pin: 15 }]
+            },
+            {
+              id: 'in-CLK', name: 'Clock Input', colorType: 'input', switchId: 'CLK', signalKey: 'CLK',
+              fromText: 'Clock Switch / Pulser', toText: 'U1.14 (CLK)',
+              pins: [{ ref: 'U1', pin: 14 }]
             }
-          ]).concat(commonSignalNets9),
+          ]).concat(commonOutputs9),
           checkPrefix: 'exp9:reset',
-          onToggleInput: function () {},
+          onToggleInput: function () { },
           evaluateSignals: function () {
-            return { CLK: 0, QA: 0, QB: 0, QC: 0, QD: 0 };
+            var res = { CLK: 0 };
+            for (var i = 0; i < 10; i++) res['Q' + i] = (i === 0) ? 1 : 0;
+            return res;
           }
         }
       ];
     }
 
     /* =======================================================
-       EXP 10: 2x4 Line Decoder (U1 = 74139, 1st decoder)
+       EXP 10: 2x4 Line Decoder (U1=7404, U2=7411, U3=7411)
        ======================================================= */
     if (expId === 10) {
-      var chips10 = [{ ref: 'U1', ic: '74139' }];
+      var chips10 = [{ ref: 'U1', ic: '7404' }, { ref: 'U2', ic: '7411' }, { ref: 'U3', ic: '7411' }];
       return [
         {
-          key: '74139',
-          label: 'IC 74139 (1st Decoder)',
-          title: 'Exp 10 — 2×4 Line Decoder (U1 = 74139, 1st Decoder)',
-          diagramNote: 'Active-LOW Outputs: Outputs Y0–Y3 are active LOW, so the selected line goes 0 (LOW) and its LED turns ON only when wired to +5V through a 330Ω resistor (as shown on the right).',
+          key: 'dec7411',
+          label: 'U1=7404 + U2=7411 + U3=7411',
+          title: 'Exp 10 — 2×4 Line Decoder (U1=7404, U2=7411, U3=7411)',
+          diagramNote: 'Active-HIGH Decoder: Y0–Y3 each drive an LED through a 330Ω resistor to GND. Unused gates on U3 (7411) are left empty.',
           chips: chips10,
-          switches: [{ id: 'B', label: 'B' }, { id: 'A', label: 'A' }],
+          switches: [{ id: 'E', label: 'E' }, { id: 'A1', label: 'A1' }, { id: 'A0', label: 'A0' }],
           leds: [
-            { id: 'Y0', label: 'Y0', activeLow: true },
-            { id: 'Y1', label: 'Y1', activeLow: true },
-            { id: 'Y2', label: 'Y2', activeLow: true },
-            { id: 'Y3', label: 'Y3', activeLow: true }
+            { id: 'Y0', label: 'Y0' },
+            { id: 'Y1', label: 'Y1' },
+            { id: 'Y2', label: 'Y2' },
+            { id: 'Y3', label: 'Y3' }
           ],
-          nets: standardPowerNets(chips10, { U1: 16 }, { U1: 8 }).concat([
+          nets: standardPowerNets(chips10).concat([
             {
-              id: 'gnd-1G', name: 'Enable 1G (Active-Low → GND)', colorType: 'gnd',
-              fromText: 'GND Rail', toText: 'U1.1 (1G)', pins: [{ ref: 'U1', pin: 1 }]
+              id: 'in-E', name: 'Enable E (Active-HIGH)', colorType: 'input', switchId: 'E', signalKey: 'E',
+              fromText: 'Switch E', toText: 'U2.13, U2.5, U2.11, U3.13',
+              pins: [{ ref: 'U2', pin: 13 }, { ref: 'U2', pin: 5 }, { ref: 'U2', pin: 11 }, { ref: 'U3', pin: 13 }]
             },
-            { id: 'in-A', name: 'Input A (LSB)', colorType: 'input', switchId: 'A', signalKey: 'A', fromText: 'Switch A', toText: 'U1.2 (1A)', pins: [{ ref: 'U1', pin: 2 }] },
-            { id: 'in-B', name: 'Input B (MSB)', colorType: 'input', switchId: 'B', signalKey: 'B', fromText: 'Switch B', toText: 'U1.3 (1B)', pins: [{ ref: 'U1', pin: 3 }] },
-            { id: 'out-Y0', name: 'Y0 (Active-Low)', colorType: 'output', ledId: 'Y0', signalKey: 'Y0', fromText: 'U1.4 (1Y0)', toText: 'LED Y0 (via 330Ω → +5V)', fromPin: { ref: 'U1', pin: 4 } },
-            { id: 'out-Y1', name: 'Y1 (Active-Low)', colorType: 'output', ledId: 'Y1', signalKey: 'Y1', fromText: 'U1.5 (1Y1)', toText: 'LED Y1 (via 330Ω → +5V)', fromPin: { ref: 'U1', pin: 5 } },
-            { id: 'out-Y2', name: 'Y2 (Active-Low)', colorType: 'output', ledId: 'Y2', signalKey: 'Y2', fromText: 'U1.6 (1Y2)', toText: 'LED Y2 (via 330Ω → +5V)', fromPin: { ref: 'U1', pin: 6 } },
-            { id: 'out-Y3', name: 'Y3 (Active-Low)', colorType: 'output', ledId: 'Y3', signalKey: 'Y3', fromText: 'U1.7 (1Y3)', toText: 'LED Y3 (via 330Ω → +5V)', fromPin: { ref: 'U1', pin: 7 } }
+            {
+              id: 'in-A1', name: 'Input A1 (MSB)', colorType: 'input', switchId: 'A1', signalKey: 'A1',
+              fromText: 'Switch A1', toText: 'U1.1, U2.9, U3.1',
+              pins: [{ ref: 'U1', pin: 1 }, { ref: 'U2', pin: 9 }, { ref: 'U3', pin: 1 }]
+            },
+            {
+              id: 'in-A0', name: 'Input A0 (LSB)', colorType: 'input', switchId: 'A0', signalKey: 'A0',
+              fromText: 'Switch A0', toText: 'U1.3, U2.4, U3.2',
+              pins: [{ ref: 'U1', pin: 3 }, { ref: 'U2', pin: 4 }, { ref: 'U3', pin: 2 }]
+            },
+            {
+              id: 'n-a1not', name: "A1' (U1.2 → U2.1, U2.3)", colorType: 'inter', signalKey: 'a1not',
+              fromText: 'U1.2', toText: 'U2.1, U2.3',
+              fromPin: { ref: 'U1', pin: 2 }, toPins: [{ ref: 'U2', pin: 1 }, { ref: 'U2', pin: 3 }]
+            },
+            {
+              id: 'n-a0not', name: "A0' (U1.4 → U2.2, U2.10)", colorType: 'inter', signalKey: 'a0not',
+              fromText: 'U1.4', toText: 'U2.2, U2.10',
+              fromPin: { ref: 'U1', pin: 4 }, toPins: [{ ref: 'U2', pin: 2 }, { ref: 'U2', pin: 10 }]
+            },
+            { id: 'out-Y0', name: "Y0 (E·A1'·A0')", colorType: 'output', ledId: 'Y0', signalKey: 'Y0', fromText: 'U2.12', toText: 'LED Y0 (via 330Ω → GND)', fromPin: { ref: 'U2', pin: 12 } },
+            { id: 'out-Y1', name: "Y1 (E·A1'·A0)", colorType: 'output', ledId: 'Y1', signalKey: 'Y1', fromText: 'U2.6', toText: 'LED Y1 (via 330Ω → GND)', fromPin: { ref: 'U2', pin: 6 } },
+            { id: 'out-Y2', name: "Y2 (E·A1·A0')", colorType: 'output', ledId: 'Y2', signalKey: 'Y2', fromText: 'U2.8', toText: 'LED Y2 (via 330Ω → GND)', fromPin: { ref: 'U2', pin: 8 } },
+            { id: 'out-Y3', name: 'Y3 (E·A1·A0)', colorType: 'output', ledId: 'Y3', signalKey: 'Y3', fromText: 'U3.12', toText: 'LED Y3 (via 330Ω → GND)', fromPin: { ref: 'U3', pin: 12 } }
           ]),
-          checkPrefix: 'exp10:74139',
+          checkPrefix: 'exp10:dec7411',
           onToggleInput: function (swId) {
             state.decoder10[swId] = state.decoder10[swId] ? 0 : 1;
           },
           evaluateSignals: function () {
-            var b = state.decoder10.B ? 1 : 0;
-            var a = state.decoder10.A ? 1 : 0;
-            var outs = helpers.eval74139Outputs(0, b, a); // Pin 1 is tied to GND in IC Map
+            var e = state.decoder10.E ? 1 : 0;
+            var a1 = state.decoder10.A1 ? 1 : 0;
+            var a0 = state.decoder10.A0 ? 1 : 0;
+            var outs = helpers.evalDecoderOutputs(e, a1, a0);
             return {
-              A: a, B: b,
+              E: e, A1: a1, A0: a0,
+              a1not: a1 ? 0 : 1,
+              a0not: a0 ? 0 : 1,
               Y0: outs[0], Y1: outs[1], Y2: outs[2], Y3: outs[3]
             };
           }

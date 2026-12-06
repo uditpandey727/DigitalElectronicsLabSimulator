@@ -896,36 +896,36 @@
     {
       id: 8,
       kind: 'mux',
-      sidebarSub: 'Ready · 2:1 & 4:1 MUX + 74157/153',
+      sidebarSub: 'Ready · 2:1 & 4:1 MUX (Gates)',
       code: 'EXP 08',
-      title: '2×1 and 4×1 Multiplexer (Gates + 74157 / 74153)',
+      title: '2×1 and 4×1 Multiplexer (Gate-Level: 7404, 7408, 7432)',
       shortTitle: '2×1 & 4×1 Multiplexer',
-      subtitle: 'Build 2×1 and 4×1 multiplexers from basic gates (7404, 7408, 7432) and compare with MSI ICs 74157 & 74153.',
+      subtitle: 'Build 2×1 and 4×1 multiplexers from basic logic gates (7404, 7408, 7432) and trace the decoded active path.',
       ready: true,
-      ics: ['74157', '74153', '7404', '7408', '7432'],
+      ics: ['7404', '7408', '7432'],
       aim: {
         objective:
-          'To design and verify 2×1 and 4×1 multiplexers using basic logic gates (7404 NOT, 7408 AND, 7432 OR) and compare them with MSI multiplexer ICs 74157 (quad 2:1) and 74153 (dual 4:1).',
+          'To design and verify 2×1 and 4×1 multiplexers using basic logic gates (IC 7404 NOT, IC 7408 AND, and IC 7432 OR).',
         outcomes: [
-          'Route a selected data input (I0–I3) to output Y using select lines S (or S1, S0).',
-          'Verify gate-level equations Y = S̅·I0 + S·I1 (2×1) and Y = S1̅S0̅I0 + S1̅S0I1 + S1S0̅I2 + S1S0I3 (4×1).',
-          'Test active-low Strobe/Enable inputs on IC 74157 (Pin 15) and IC 74153 (Pin 1).'
+          'Route a selected data input (I0–I1 or I0–I3) to output Y using select lines S or (S1, S0).',
+          'Verify Y = S̅·I0 + S·I1 (2×1) and the 2-stage decoded 4×1 equation Y = S1̅S0̅I0 + S1̅S0I1 + S1S0̅I2 + S1S0I3.',
+          'Trace decoded select lines D0–D3 (U2 = 7408), data-gated terms T0–T3 (U3 = 7408), and the 2-input OR tree (U4 = 7432).'
         ],
         apparatus: [
-          { item: 'Digital IC Trainer Kit / Breadboard', spec: '+5V DC supply, toggle switches & LED', qty: '1' },
-          { item: 'IC 7404, 7408, 7432', spec: 'For gate-level 2×1 & 4×1 MUX construction', qty: '1 each' },
-          { item: 'IC 74157 (Quad 2:1 MUX)', spec: '16-pin DIP (VCC = Pin 16, GND = Pin 8)', qty: '1' },
-          { item: 'IC 74153 (Dual 4:1 MUX)', spec: '16-pin DIP (VCC = Pin 16, GND = Pin 8)', qty: '1' }
+          { item: 'Digital IC Trainer Kit / Breadboard', spec: '+5V DC supply, toggle switches & LED + 330Ω resistor', qty: '1' },
+          { item: 'IC 7404 (Hex NOT)', spec: '14-pin DIP (VCC = Pin 14, GND = Pin 7)', qty: '1' },
+          { item: 'IC 7408 (Quad 2-Input AND)', spec: '14-pin DIP (1 for 2×1 MUX, 2 for 4×1 MUX)', qty: '2' },
+          { item: 'IC 7432 (Quad 2-Input OR)', spec: '14-pin DIP (VCC = Pin 14, GND = Pin 7)', qty: '1' }
         ]
       },
       theory: {
         intro:
-          'A Multiplexer (MUX) is a data selector that routes one of 2ⁿ data inputs onto a single output line Y based on n select inputs. Only one AND gate in the gate-level sum-of-products network is enabled at a time.',
+          'A Multiplexer (MUX) is a data selector that routes one of 2ⁿ data inputs onto a single output line Y based on n select inputs. Using only 2-input ICs, a 4×1 MUX decodes the select bits first, gates each decoded line with its data input, and ORs all four terms.',
         cards: [
-          { title: '2×1 MUX (Gate-Level)', expr: 'Y = S̅·I0 + S·I1', desc: 'When S = 0, upper AND passes I0; when S = 1, lower AND passes I1. Built with 1 NOT (7404) + 2 AND (7408) + 1 OR (7432).' },
-          { title: '4×1 MUX (Gate-Level)', expr: 'Y = S1̅S0̅I0 + S1̅S0I1 + S1S0̅I2 + S1S0I3', desc: 'Select (S1, S0) = 00, 01, 10, 11 enables exactly one of the four 3-input AND paths into the final OR gate.' },
-          { title: 'IC 74157 (Quad 2:1)', expr: '1Y = G̅̅ · (S̅·1A + S·1B)', desc: 'Four 2:1 MUXes sharing Select (Pin 1) and active-low Strobe (Pin 15). When Strobe = 1, all Y outputs stay 0.' },
-          { title: 'IC 74153 (Dual 4:1)', expr: '1Y = 1G̅̅ · (B̅A̅·1C0 + B̅A·1C1 + BA̅·1C2 + BA·1C3)', desc: 'Two 4:1 MUXes sharing B (MSB, Pin 2) and A (LSB, Pin 14), with active-low enable 1G (Pin 1).' }
+          { title: '2×1 MUX (Gate-Level)', expr: 'Y = S̅·I0 + S·I1', desc: 'When S = 0, upper AND (7408) passes I0; when S = 1, lower AND passes I1 into OR (7432).' },
+          { title: '4×1 MUX Equation', expr: 'Y = S1̅S0̅I0 + S1̅S0I1 + S1S0̅I2 + S1S0I3', desc: 'Select (S1, S0) = 00, 01, 10, 11 enables exactly one minterm Dk and passes Ik through to Y.' },
+          { title: 'Stage 1 & 2: Select Decode (U1 + U2)', expr: 'D0=S1̅S0̅, D1=S1̅S0, D2=S1S0̅, D3=S1S0', desc: 'U1 (7404) inverts S0 (Pin 1→2) and S1 (Pin 3→4); U2 (7408) generates the four active-HIGH select lines D0–D3.' },
+          { title: 'Stage 3: Data AND & OR Tree (U3 + U4)', expr: 'Tk = Dk · Ik,  Y = (T0+T1) + (T2+T3)', desc: 'U3 (7408) multiplies each Dk with Ik, and 3 gates of U4 (7432) combine T0–T3 to output Y at Pin 8.' }
         ]
       },
       wiringByMode: {
@@ -939,158 +939,139 @@
             { title: 'Combine on OR & Connect Output Y', detail: 'Connect 7408 pin 3 (1Y) → 7432 pin 1 (1A) and 7408 pin 6 (2Y) → 7432 pin 2 (1B). Connect 7432 pin 3 (1Y) to Output LED Y.' }
           ]
         },
-        ic74157: {
-          label: 'IC 74157 (Quad 2:1 MUX)',
-          ics: 'IC 74157 (16-pin DIP)',
+        gate4x1: {
+          label: 'Gate-Level 4×1 MUX (U1=7404, U2=7408, U3=7408, U4=7432)',
+          ics: 'U1=7404, U2=7408, U3=7408, U4=7432',
           steps: [
-            { title: 'Power FIRST', detail: 'Connect pin 16 to +5V (VCC) and pin 8 to GND (0V).' },
-            { title: 'Wire Select, Strobe & Data Inputs', detail: 'Connect Strobe (pin 15) to GND (active-low enable). Connect Select S to pin 1, 1A to pin 2, and 1B to pin 3.' },
-            { title: 'Connect Output', detail: 'Connect 1Y (pin 4) to Output LED Y. Verify S=0 passes 1A and S=1 passes 1B.' }
-          ]
-        },
-        ic74153: {
-          label: 'IC 74153 (Dual 4:1 MUX)',
-          ics: 'IC 74153 (16-pin DIP)',
-          steps: [
-            { title: 'Power FIRST', detail: 'Connect pin 16 to +5V (VCC) and pin 8 to GND (0V).' },
-            { title: 'Wire Enable & Select Inputs', detail: 'Connect 1G (pin 1, active low) to GND. Connect Select B (MSB) to pin 2 and Select A (LSB) to pin 14.' },
-            { title: 'Wire 4 Data Inputs (1C0–1C3)', detail: 'Connect 1C0→pin 6, 1C1→pin 5, 1C2→pin 4, and 1C3→pin 3.' },
-            { title: 'Connect Output', detail: 'Connect 1Y (pin 7) to Output LED Y and verify BA = 00..11 selects 1C0..1C3.' }
+            { title: 'Power FIRST on all 4 ICs', detail: 'Connect pin 14 to +5V and pin 7 to GND on U1 (7404), U2 (7408), U3 (7408), and U4 (7432).' },
+            { title: 'Wire Select Switches & U1 Inverters', detail: 'Connect S0 → U1.1, U2.5, U2.13 (U1.2 = S0̅) and S1 → U1.3, U2.9, U2.12 (U1.4 = S1̅). Wire data switches I0→U3.2, I1→U3.5, I2→U3.10, I3→U3.13.' },
+            { title: 'Wire Select Decoder U2 (7408) → D0–D3', detail: 'Connect U1.4→U2.1, U1.2→U2.2 (D0 at U2.3); U1.4→U2.4 (D1 at U2.6); U1.2→U2.10 (D2 at U2.8); and D3 comes from U2.11.' },
+            { title: 'Wire Data ANDs U3 (7408) & OR Tree U4 (7432) → Output Y', detail: 'Connect U2.3→U3.1, U2.6→U3.4, U2.8→U3.9, U2.11→U3.12. Wire T0..T3 (U3.3→U4.1, U3.6→U4.2, U3.8→U4.4, U3.11→U4.5), jumper U4.3→U4.9 and U4.6→U4.10, and connect U4.8 (Y) → LED Y via 330Ω to GND.' }
           ]
         }
       },
       viva: [
         { q: 'Why is a Multiplexer called a "data selector" or parallel-to-serial converter?', a: 'Because it selects one of many parallel input lines using select bits and routes that single bit to one output line Y.' },
-        { q: 'How many select lines are needed for a 16×1 Multiplexer?', a: '4 select lines, since 2⁴ = 16.' },
-        { q: 'What happens on IC 74157 if Strobe (Pin 15) is connected to +5V (HIGH)?', a: 'Strobe is active-low, so pulling Pin 15 HIGH disables the chip and forces all outputs 1Y..4Y to 0 regardless of inputs.' },
-        { q: 'On IC 74153, which pin is the MSB select and which is the LSB select?', a: 'Pin 2 (B) is the MSB select and Pin 14 (A) is the LSB select.' },
-        { q: 'How many 2-input AND and OR gates are needed if building a 4×1 MUX strictly with 2-input ICs (7408, 7432)?', a: 'Each 3-input AND takes two 2-input ANDs (8 total for 4 channels), and the 4-input OR takes three 2-input ORs (plus 2 NOTs from 7404).' },
-        { q: 'Can a 4×1 MUX implement any 3-variable Boolean function without extra gates?', a: 'Yes (or any 2-variable function by tying I0–I3 to 0/1, and any 3-variable function by feeding the 3rd variable C or C̅ to I0–I3).' },
-        { q: 'Why are IC 74157 and 74153 useful compared to wiring discrete 7404/7408/7432 gates?', a: 'They pack four 2:1 MUXes (74157) or two 4:1 MUXes (74153) with built-in active-low enable/strobe into a single 16-pin chip.' },
-        { q: 'How can you build an 8×1 MUX using IC 74153 (dual 4:1 MUX)?', a: 'Feed A and B to pins 14 and 2, feed the 3rd select bit C to 1G and C̅ to 2G, and OR outputs 1Y (pin 7) and 2Y (pin 9).' }
+        { q: 'How many select lines are needed for a 4×1 and a 16×1 Multiplexer?', a: '2 select lines for 4×1 (2² = 4) and 4 select lines for 16×1 (2⁴ = 16).' },
+        { q: 'How many 2-input AND (7408) and OR (7432) ICs are needed to build this 4×1 MUX?', a: 'Two 7408 ICs (U2 for the 4 select-decoder terms D0–D3 and U3 for gating I0–I3 into T0–T3), one 7404 IC (U1 for S0̅, S1̅), and one 7432 IC (U4 using 3 OR gates).' },
+        { q: 'Why do we decode selects S1, S0 into D0–D3 before ANDing with I0–I3?', a: 'IC 7408 only has 2-input AND gates; breaking each 3-input term (Dk · Ik) into U2 (select decode) followed by U3 (data gate) matches 2-input hardware cleanly.' },
+        { q: 'When (S1, S0) = 10, which intermediate signals go HIGH?', a: 'Only D2 (U2.8) goes HIGH (D0 = D1 = D3 = 0), so T0 = T1 = T3 = 0 and T2 = I2, making Y = I2.' },
+        { q: 'On U4 (7432), which three gates combine T0–T3 to form Y?', a: 'Gate 1 (U4.1, U4.2 → U4.3 = T0 + T1), Gate 2 (U4.4, U4.5 → U4.6 = T2 + T3), and Gate 3 (U4.9, U4.10 → U4.8 = Y).' },
+        { q: 'What happens if the select decoder stage U2 has I0 = 1, I1 = 0, I2 = 1, I3 = 0 and (S1, S0) = 01?', a: 'D1 = 1 selects I1 = 0, so T1 = 0 and output Y = 0 even though I0 and I2 are 1.' },
+        { q: 'Can a 4×1 MUX implement any 3-variable Boolean function without extra gates?', a: 'Yes—apply two variables to S1, S0 and tie each data input I0–I3 to 0, 1, C, or C̅ (if C̅ is available) to implement any 3-variable truth table.' }
       ]
     },
     {
       id: 9,
-      kind: 'counter7490',
-      sidebarSub: 'Ready · BCD Counter (7490)',
+      kind: 'counter4017',
+      sidebarSub: 'Ready · Decade Counter (4017)',
       code: 'EXP 09',
-      title: 'MOD-10 / Decade / BCD Counter (IC 7490)',
-      shortTitle: 'MOD-10 BCD Counter',
-      subtitle: 'Step through BCD states 0000 to 1001 (0–9) with live LEDs, big decimal digit, state table & live timing waveforms.',
+      title: 'Decade / Johnson Counter (IC 4017)',
+      shortTitle: 'Decade Counter (4017)',
+      subtitle: 'Step a 1-of-10 decoded sequence Q0–Q9 on rising clock edges using CMOS IC 4017 with Carry Out (CO), big digit & live waveforms.',
       ready: true,
-      ics: ['7490'],
+      ics: ['4017'],
       aim: {
         objective:
-          'To wire and verify IC 7490 as a MOD-10 (decade / BCD) ripple counter counting from 0000 (0) to 1001 (9) and resetting automatically to 0000 on the 10th clock pulse.',
+          'To wire and verify CMOS IC 4017 as a decade (Johnson) counter that steps a single HIGH output sequentially across Q0–Q9 on rising clock edges.',
         outcomes: [
-          'Cascade the internal ÷2 (INA→QA) and ÷5 (INB→QB,QC,QD) sections by connecting QA (Pin 12) to INB (Pin 1).',
-          'Configure asynchronous reset pins R0(1), R0(2), R9(1), R9(2) properly for counting vs reset-to-0000.',
-          'Read BCD outputs QD QC QB QA (Pins 11, 8, 9, 12) and interpret their timing waveforms.'
+          'Wire power (VDD = Pin 16, VSS = Pin 8) and tie CMOS control inputs (CLK INHIBIT Pin 13, CLK Pin 14, RESET Pin 15) safely without leaving any input floating.',
+          'Observe 1-of-10 one-hot decoded outputs Q0–Q9 driving LEDs through 330Ω current-limiting resistors.',
+          'Verify Carry Out (CO, Pin 12) stays HIGH during Q0–Q4 and LOW during Q5–Q9 to cascade multi-digit counters (00–99).'
         ],
         apparatus: [
-          { item: 'Digital IC Trainer Kit / Breadboard', spec: '+5V supply, debounced clock pulser, 4 LEDs', qty: '1' },
-          { item: 'IC 7490 (Decade Counter)', spec: '14-pin DIP (VCC = Pin 5, GND = Pin 10, NC = Pins 4, 13)', qty: '1' },
+          { item: 'Digital IC Trainer Kit / Breadboard', spec: '+5V DC supply, debounced clock pulser, 10 LEDs + 330Ω resistors', qty: '1' },
+          { item: 'IC 4017 (CMOS Decade Johnson Counter)', spec: '16-pin DIP (VDD = Pin 16, VSS/GND = Pin 8)', qty: '1' },
           { item: 'Patch Cords / Jumper Wires', spec: 'Single-strand / pin-to-pin', qty: 'As req.' }
         ]
       },
       theory: {
         intro:
-          'IC 7490 contains two separate counters: a MOD-2 (÷2) section clocked at INA (Pin 14) with output QA (Pin 12), and a MOD-5 (÷5) section clocked at INB (Pin 1) with outputs QB (Pin 9), QC (Pin 8), and QD (Pin 11). Both toggle on the falling (HIGH→LOW) clock edge.',
+          'IC 4017 is a 16-pin CMOS 5-stage Johnson (twisted-ring) counter combined with a built-in 1-of-10 decoder. Exactly ONE output among Q0–Q9 is HIGH (1) at any instant; each rising clock edge shifts that HIGH level Q0 → Q1 → ... → Q9 → Q0.',
         bullets: [
-          'BCD (MOD-10) Wiring: Connect Clock → Pin 14 (INA) and jumper Pin 12 (QA) → Pin 1 (INB). The ÷2 output clocks the ÷5 counter, giving 2 × 5 = 10 states (0000 to 1001).',
-          'Normal Counting Mode: Tie R0(1) (Pin 2), R0(2) (Pin 3), R9(1) (Pin 6), and R9(2) (Pin 7) to GND (Logic 0).',
-          'Asynchronous Reset to 0000: Making BOTH R0(1) and R0(2) HIGH (while at least one R9 is LOW) immediately clears QD QC QB QA = 0000 regardless of the clock.',
-          'Non-Standard Power Pins: Pin 5 is VCC (+5V) and Pin 10 is GND (0V). Pins 4 and 13 are NC (no connection).'
+          'Clock (CLK, Pin 14) & CLK INHIBIT (Pin 13): Output advances on the rising (LOW→HIGH) edge of Pin 14 when Pin 13 = 0 and Pin 15 = 0. Making CLK INHIBIT = 1 freezes the counter.',
+          'Asynchronous RESET (Pin 15): Taking Pin 15 HIGH (+5V) immediately forces Q0 = 1 and Q1–Q9 = 0 regardless of the clock. Tie Pin 15 to GND (0V) for normal counting.',
+          'Carry Out (CO, Pin 12): Stays HIGH (1) for counts Q0–Q4 and goes LOW (0) for Q5–Q9, delivering one rising edge per 10 clock pulses (on Q9→Q0) to clock a second 4017 stage.',
+          'CMOS chip: never leave pins 13, 14 and 15 floating — high-impedance CMOS inputs pick up electrical noise if left unconnected and cause erratic skipping or false resets.'
         ]
       },
       wiringByMode: {
-        ic7490: {
-          label: 'IC 7490 (MOD-10 BCD Counter)',
-          ics: 'IC 7490 (14-pin DIP)',
+        ic4017: {
+          label: 'IC 4017 (CMOS Decade Johnson Counter)',
+          ics: 'IC 4017 (16-pin DIP)',
           steps: [
-            { title: 'Power FIRST (Non-corner pins!)', detail: 'Connect pin 5 to +5V (VCC) and pin 10 to GND (0V). Leave pins 4 and 13 unconnected (NC).' },
-            { title: 'Ground Reset & Set-9 Inputs', detail: 'Connect R0(1) (pin 2), R0(2) (pin 3), R9(1) (pin 6), and R9(2) (pin 7) to GND for normal counting. (For manual reset, take pins 2 & 3 HIGH while R9 stays LOW.)' },
-            { title: 'Cascade QA to INB & Wire Clock', detail: 'Jumper QA (pin 12) directly to INB (pin 1). Connect the debounced Clock Pulse output to INA (pin 14).' },
-            { title: 'Connect BCD Output LEDs (QD–QA)', detail: 'Connect QD (MSB, pin 11), QC (pin 8), QB (pin 9), and QA (LSB, pin 12) to 4 LEDs and pulse the clock 0→9→0.' }
+            { title: 'Power FIRST (VDD & VSS)', detail: 'Connect pin 16 (VDD) to +5V and pin 8 (VSS) to GND.' },
+            { title: 'Wire Control & Clock Inputs (No Floating Pins!)', detail: 'Connect CLK INHIBIT (pin 13) to GND, RESET (pin 15) to GND for counting (or +5V to reset to Q0), and debounced Clock to CLK (pin 14). CMOS chip: never leave pins 13, 14 and 15 floating.' },
+            { title: 'Connect Output LEDs Q0–Q9 (+ 330Ω Resistors)', detail: 'Wire Q0(pin 3), Q1(pin 2), Q2(pin 4), Q3(pin 7), Q4(pin 10), Q5(pin 1), Q6(pin 5), Q7(pin 6), Q8(pin 9), and Q9(pin 11) each through a 330Ω resistor to an LED → GND. CO (pin 12) stays HIGH during Q0–Q4 and LOW during Q5–Q9.' }
           ]
         }
       },
       viva: [
-        { q: 'Why is IC 7490 called a Decade or MOD-10 counter?', a: 'Because it counts through 10 distinct states (0000 to 1001 in BCD, i.e., 0 to 9) and returns to 0000 on the 10th clock pulse.' },
-        { q: 'What are the VCC and GND pin numbers on IC 7490?', a: 'Pin 5 is VCC (+5V) and Pin 10 is GND (0V); Pins 4 and 13 are NC.' },
-        { q: 'Why do we jumper Pin 12 (QA) to Pin 1 (INB)?', a: 'Pin 14→Pin 12 is an internal ÷2 counter and Pin 1→Pins 9,8,11 is a ÷5 counter; cascading QA into INB forms a 2 × 5 = 10 BCD counter.' },
-        { q: 'How do you reset IC 7490 to 0000 at any time?', a: 'Make BOTH R0(1) (Pin 2) and R0(2) (Pin 3) HIGH (1) while at least one R9 pin (6 or 7) is LOW (0).' },
-        { q: 'What happens if BOTH R9(1) (Pin 6) and R9(2) (Pin 7) are made HIGH?', a: 'The counter asynchronously sets to BCD 9 (QD QC QB QA = 1001), overriding R0.' },
-        { q: 'On which clock edge does IC 7490 change state?', a: 'On the negative-going (falling, HIGH-to-LOW) edge of the clock pulse.' },
-        { q: 'Why must a mechanical pushbutton be debounced when clocking Pin 14?', a: 'Contact bounce generates dozens of fast falling edges per press, making the counter skip several digits at once.' },
-        { q: 'If the clock frequency at INA is 10 kHz, what is the frequency at QD (Pin 11)?', a: '1 kHz (10 kHz divided by 10), because QD completes one full cycle every 10 input pulses.' }
+        { q: 'Why is IC 4017 called a Johnson counter?', a: 'Internally it uses a 5-stage twisted-ring (Johnson) shift register where the inverted output of the 5th flip-flop feeds back to the 1st stage, producing 10 unique glitch-free states decoded into Q0–Q9.' },
+        { q: 'Why is IC 4017 called a decade counter?', a: 'Because it cycles through 10 distinct decoded states (Q0 through Q9) before returning to Q0 on the 10th rising clock pulse, dividing input frequency by 10.' },
+        { q: 'What does CO (Carry Out, Pin 12) do?', a: 'CO stays HIGH (1) for states Q0–Q4 (first 5 clocks) and LOW (0) for Q5–Q9 (next 5 clocks), providing a ÷10 square wave with one rising edge every 10 input clocks on the Q9→Q0 transition.' },
+        { q: 'What is the difference between IC 4017 and IC 7490?', a: 'IC 4017 (CMOS) gives 10 one-hot decoded outputs (Q0–Q9, rising-edge clock, active-HIGH reset), whereas IC 7490 (TTL) gives 4-bit binary BCD outputs (QD QC QB QA, falling-edge clock, gated reset).' },
+        { q: 'How do you cascade two IC 4017s to count from 00 to 99?', a: 'Feed the clock into the Units 4017 (Pin 14) and connect Units CO (Pin 12) to the Tens 4017 CLK (Pin 14), with both CLK INHIBIT pins tied to GND and both RESET pins tied together; every Q9→Q0 wrap makes CO rise and advance the Tens digit.' },
+        { q: 'Why must pins 13 (CLK INHIBIT), 14 (CLK), and 15 (RESET) never be left floating on IC 4017?', a: 'Because CMOS inputs have extremely high input impedance; floating pins act like antennas for stray fields, causing random resets, frozen counts, or erratic stepping.' },
+        { q: 'What happens if RESET (Pin 15) is taken HIGH (+5V)?', a: 'The counter immediately resets asynchronously to Q0 = 1 with Q1–Q9 = 0 and CO = 1, regardless of the clock input.' },
+        { q: 'What happens if CLK INHIBIT (Pin 13) is held HIGH (+5V)?', a: 'The clock input at Pin 14 is blocked and the counter freezes on its current output until Pin 13 returns to GND.' }
       ]
     },
     {
       id: 10,
       kind: 'decoder2x4',
-      sidebarSub: 'Ready · 2×4 Decoder (74139)',
+      sidebarSub: 'Ready · 2×4 Decoder (7404+7411)',
       code: 'EXP 10',
-      title: '2×4 Line Decoder (IC 74139 + Gate-Level)',
+      title: '2×4 Line Decoder (ICs 7404 & 7411 × 2)',
       shortTitle: '2×4 Line Decoder',
-      subtitle: 'Decode 2-bit input (B, A) with active-low enable E onto active-low outputs Y0–Y3 (74139) and compare with active-high gate decoder.',
+      subtitle: 'Decode 2-bit input A1 (MSB), A0 (LSB) with active-HIGH enable E onto active-HIGH outputs Y0–Y3 using 7404 and two 7411 ICs.',
       ready: true,
-      ics: ['74139', '7404', '7408'],
+      ics: ['7404', '7411'],
       aim: {
         objective:
-          'To verify the operation of a 2-to-4 line decoder using IC 74139 (active-low outputs and active-low enable) and compare it with an active-high gate-level decoder (4 AND + 2 NOT gates).',
+          'To design and verify an active-HIGH 2-to-4 line decoder with active-HIGH enable E using IC 7404 (Hex NOT) and two IC 7411 (Triple 3-Input AND) chips.',
         outcomes: [
-          'Decode binary inputs B (MSB) and A (LSB) into 4 mutually exclusive output lines Y0–Y3.',
-          'Observe active-low behavior on 74139: when E (1G) = 0, the selected output goes 0 while unselected outputs stay 1; when E = 1, all outputs stay 1.',
-          'Contrast active-low MSI decoders (74139) with active-high gate-level AND decoders (7404 + 7408).'
+          'Invert A1 (MSB) and A0 (LSB) using U1 (7404) and generate four 3-input minterm products using U2 and U3 (7411).',
+          'Verify Boolean equations Y0 = E·A1̅·A0̅, Y1 = E·A1̅·A0, Y2 = E·A1·A0̅, Y3 = E·A1·A0 with active-HIGH outputs.',
+          'Observe that E = 0 forces all outputs Y0–Y3 to 0, while E = 1 illuminates exactly the addressed output LED.'
         ],
         apparatus: [
-          { item: 'Digital IC Trainer Kit / Breadboard', spec: '+5V DC supply, 3 switches (E, B, A), 4 LEDs', qty: '1' },
-          { item: 'IC 74139 (Dual 2-to-4 Line Decoder)', spec: '16-pin DIP (VCC = Pin 16, GND = Pin 8)', qty: '1' },
-          { item: 'IC 7404 (Hex NOT) + IC 7408 (Quad AND)', spec: 'For active-high gate-level version', qty: '1 each' }
+          { item: 'Digital IC Trainer Kit / Breadboard', spec: '+5V DC supply, 3 toggle switches (E, A1, A0), 4 LEDs + 330Ω resistors', qty: '1' },
+          { item: 'IC 7404 (Hex NOT)', spec: '14-pin DIP (VCC = Pin 14, GND = Pin 7)', qty: '1' },
+          { item: 'IC 7411 (Triple 3-Input AND)', spec: '14-pin DIP (VCC = Pin 14, GND = Pin 7)', qty: '2' }
         ]
       },
       theory: {
         intro:
-          'A 2-to-4 Decoder converts a 2-bit binary code (B = MSB, A = LSB) into one of 4 output lines (Y0–Y3). IC 74139 uses NAND-based active-low outputs controlled by an active-low enable 1G (E), whereas a basic AND-gate decoder produces active-high outputs.',
-        comparison: [
-          { aspect: 'Output Polarity', ic74139: 'Active-Low (selected Yk = 0, others = 1)', gates: 'Active-High (selected Yk = 1, others = 0)' },
-          { aspect: 'Enable Pin', ic74139: '1G (Pin 1) active-low: E = 1 forces ALL outputs = 1', gates: 'No enable in basic 4-AND + 2-NOT circuit (always active)' },
-          { aspect: 'Boolean Form', ic74139: 'Yk = (E̅ · mk)̅  (NAND stage)', gates: 'Y0=B̅A̅, Y1=B̅A, Y2=BA̅, Y3=BA (AND stage)' },
-          { aspect: 'Practical Use', ic74139: 'Drives active-low Chip Select (CS̅) on RAM, ROM & MUX chips', gates: 'Teaches minterm generation directly from SOP logic' }
+          'A 2-to-4 Line Decoder activates one of four mutually exclusive active-HIGH output lines (Y0–Y3) corresponding to the 2-bit binary input A1 (MSB) and A0 (LSB), enabled when E = 1. Each output uses a 3-input AND gate (IC 7411) combining E with the true or complemented inputs.',
+        bullets: [
+          'Enable Control (E, Active-HIGH): When E = 0, every 3-input AND gate receives a 0, forcing all four outputs Y0 = Y1 = Y2 = Y3 = 0 regardless of A1 and A0.',
+          'Inverters (U1 = 7404): A1 connects to U1.1 (output U1.2 = A1̅) and A0 connects to U1.3 (output U1.4 = A0̅).',
+          'Three-Input AND Minterms (U2, U3 = 7411): Each 7411 chip holds three 3-input AND gates, so U2 produces Y0 (Pin 12), Y1 (Pin 6), and Y2 (Pin 8), while U3 produces Y3 (Pin 12) and leaves its unused gates empty.',
+          'Active-HIGH Outputs: Y0–Y3 each connect through a 330Ω resistor to an LED → GND, lighting up the single decoded line HIGH (1).'
         ]
       },
       wiringByMode: {
-        ic74139: {
-          label: 'IC 74139 (Active-Low 2:4 Decoder)',
-          ics: 'IC 74139 (16-pin DIP)',
+        dec7411: {
+          label: 'Gate-Level 2×4 Decoder (U1=7404, U2=7411, U3=7411)',
+          ics: 'IC 7404 + 2 × IC 7411',
           steps: [
-            { title: 'Power FIRST', detail: 'Connect pin 16 to +5V (VCC) and pin 8 to GND (0V).' },
-            { title: 'Connect Enable & Select Inputs', detail: 'Connect Enable switch E (1G, active low) to pin 1, Select A (LSB) to pin 2, and Select B (MSB) to pin 3.' },
-            { title: 'Connect Active-Low Outputs (Y0–Y3)', detail: 'Connect 1Y0 (pin 4), 1Y1 (pin 5), 1Y2 (pin 6), and 1Y3 (pin 7) to 4 LEDs. With E = 0, the selected output LED turns OFF (0) while the other 3 stay ON (1).' }
-          ]
-        },
-        gates: {
-          label: 'Gate-Level 2:4 Decoder (7404 + 7408)',
-          ics: 'IC 7404 (2 NOT) + IC 7408 (4 AND)',
-          steps: [
-            { title: 'Power FIRST on BOTH ICs', detail: 'Connect pin 14 to +5V and pin 7 to GND on both IC 7404 and IC 7408.' },
-            { title: 'Wire Inputs & Inverters', detail: 'Connect B (MSB) → 7404 pin 1 (1A → B̅ on pin 2) and A (LSB) → 7404 pin 3 (2A → A̅ on pin 4).' },
-            { title: 'Wire 4 AND Minterms (7408)', detail: 'G1 (Y0=B̅·A̅): pins 1←B̅, 2←A̅; G2 (Y1=B̅·A): pins 4←B̅, 5←A; G3 (Y2=B·A̅): pins 9←B, 10←A̅; G4 (Y3=B·A): pins 12←B, 13←A.' },
-            { title: 'Connect Active-High Outputs (Y0–Y3)', detail: 'Connect pins 3 (Y0), 6 (Y1), 8 (Y2), and 11 (Y3) of IC 7408 to 4 LEDs. Only the selected output lights up (1).' }
+            { title: 'Power FIRST on U1, U2 & U3', detail: 'Connect pin 14 to +5V (VCC) and pin 7 to GND (0V) on U1 (7404), U2 (7411), and U3 (7411).' },
+            { title: 'Wire Inputs & Inverters (U1 = 7404)', detail: 'Connect E to U2.13, U2.5, U2.11, and U3.13. Connect A1 (MSB) → U1.1, U2.9, U3.1 (so U1.2 = A1̅) and A0 (LSB) → U1.3, U2.4, U3.2 (so U1.4 = A0̅).' },
+            { title: 'Wire 3-Input AND Gates (U2 & U3 = 7411)', detail: 'On U2: wire U1.2→U2.1 & U2.3, and U1.4→U2.2 & U2.10 (giving Y0 at U2.12, Y1 at U2.6, Y2 at U2.8). On U3: wire A1→U3.1, A0→U3.2, E→U3.13 (Y3 at U3.12); leave unused gates on U3 empty.' },
+            { title: 'Connect Active-HIGH Output LEDs (Y0–Y3)', detail: 'Connect U2.12 (Y0), U2.6 (Y1), U2.8 (Y2), and U3.12 (Y3) each through a 330Ω resistor to an LED → GND. With E = 1, only the selected output lights up (1).' }
           ]
         }
       },
       viva: [
-        { q: 'What does "active-low output" mean on IC 74139?', a: 'When a line is selected and enabled, its voltage goes to Logic 0 (LOW), while all unselected lines remain at Logic 1 (HIGH).' },
-        { q: 'What happens to 1Y0–1Y3 on IC 74139 when Enable 1G (Pin 1) is HIGH (1)?', a: 'The decoder is disabled, so ALL four outputs 1Y0, 1Y1, 1Y2, 1Y3 stay HIGH (1) regardless of A and B.' },
-        { q: 'Which output goes LOW when 1G = 0, B (MSB) = 1, and A (LSB) = 0?', a: 'Binary BA = 10₂ = 2, so 1Y2 (Pin 6) goes 0 while 1Y0, 1Y1, 1Y3 remain 1.' },
-        { q: 'How does the gate-level 2×4 decoder (4 AND + 2 NOT) differ from IC 74139?', a: 'The gate-level version produces active-high outputs (selected line = 1, others = 0) and lacks the active-low enable gating.' },
-        { q: 'Why do commercial TTL decoders like 74139 and 74138 prefer active-low outputs?', a: 'NAND gates in TTL switch faster and sink current better than AND gates, and most memory/peripheral Chip-Select (CS̅) pins are active-low.' },
-        { q: 'How many 2-to-4 decoders inside one IC 74139, and how can you build a 3-to-8 decoder with them?', a: 'Two independent 2:4 decoders. Feed inputs A, B to both sections, connect C to 2G and C̅ (or C directly via an inverter) to 1G and 2G.' },
-        { q: 'What is the difference between a Decoder and a Demultiplexer?', a: 'A decoder with an enable input acts as a demultiplexer: feed the data bit into the enable pin E and route it to the output selected by B, A.' },
-        { q: 'How can you implement a Full Adder sum or any 2-variable function using a 74139?', a: 'Because 74139 generates active-low minterms m̅0..m̅3, connecting selected outputs into a NAND gate produces the sum-of-minterms SOP function.' }
+        { q: 'What happens to outputs Y0–Y3 when active-HIGH Enable E = 0?', a: 'Since E feeds one input of every 3-input AND gate in U2 and U3, setting E = 0 forces all outputs Y0, Y1, Y2, and Y3 to 0 regardless of A1 and A0.' },
+        { q: 'Write the Boolean expression for each output Y0–Y3.', a: 'Y0 = E·A1̅·A0̅, Y1 = E·A1̅·A0, Y2 = E·A1·A0̅, and Y3 = E·A1·A0.' },
+        { q: 'Why does this 2×4 decoder require TWO IC 7411 chips (U2 and U3)?', a: 'Each IC 7411 contains only three 3-input AND gates, whereas generating 4 enabled outputs Y0–Y3 requires four 3-input AND gates (3 on U2 + 1 on U3).' },
+        { q: 'Which output turns ON when E = 1, A1 (MSB) = 1, and A0 (LSB) = 0, and on which IC pin?', a: 'Binary A1A0 = 10₂ = 2, so Y2 at U2.8 goes HIGH (1) while Y0, Y1, and Y3 remain 0.' },
+        { q: 'What should be done with the remaining two 3-input AND gates on IC U3 (7411)?', a: 'They are not needed for the 4-output decoder, so those unused gates on U3 are left empty/unwired.' },
+        { q: 'On IC 7411, which pins belong to Gate 1 (used for Y0 on U2 and Y3 on U3)?', a: 'Pin 1 (1A), Pin 2 (1B), and Pin 13 (1C) are the three inputs, and Pin 12 (1Y) is the output.' },
+        { q: 'How does a 2×4 decoder relate to combinational logic synthesis?', a: 'When E = 1, outputs Y0–Y3 generate all four minterms m0–m3 of (A1, A0), so ORing chosen outputs with an IC 7432 realizes any 2-variable Boolean function.' },
+        { q: 'What is the difference between a 2×4 Decoder and a 1×4 Demultiplexer?', a: 'They share the same gate structure: treating E as the single serial data input D and (A1, A0) as select lines routes D to the selected output line Yk.' }
       ]
     }
   ];

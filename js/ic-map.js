@@ -358,7 +358,9 @@
       if (half > maxPinsPerSide) maxPinsPerSide = half;
     });
 
-    // Estimate highway space from net count so lanes never overlap chip bodies
+    // Estimate highway space & LED/switch column height so 10-LED 4017 fits cleanly
+    var swCount = spec.switches.length;
+    var ledCount = spec.leds.length;
     var estTopH = Math.max(76, Math.ceil(spec.nets.length * 0.65) * 7 + 26);
     var estBotH = Math.max(76, Math.ceil(spec.nets.length * 0.65) * 7 + 26);
     var vccRailY = 26;
@@ -366,7 +368,10 @@
     var chipY = vccRailY + estTopH + 14;
     var pinStep = 28;
     var maxChipH = maxPinsPerSide * pinStep + 26;
-    var botBaseY = chipY + maxChipH + 16;
+    var minSwH = swCount > 1 ? (swCount - 1) * 34 + 32 : 0;
+    var minLedH = ledCount > 1 ? (ledCount - 1) * 34 + 32 : 0;
+    var colSpanH = Math.max(maxChipH, minSwH, minLedH);
+    var botBaseY = chipY + colSpanH + 16;
     var gndRailY = botBaseY + estBotH + 8;
     var vbH = gndRailY + 28;
 
@@ -397,8 +402,7 @@
 
     // Position Switches cleanly along left column
     var switchCoords = {};
-    var swCount = spec.switches.length;
-    var availH = maxChipH;
+    var availH = colSpanH;
     var swSpanStart = chipY + 14;
     var swStep = swCount > 1 ? Math.min(40, (availH - 28) / (swCount - 1)) : 0;
     spec.switches.forEach(function (sw, idx) {
@@ -408,7 +412,6 @@
 
     // Position LEDs + 330Ω Resistors cleanly along right column
     var ledCoords = {};
-    var ledCount = spec.leds.length;
     var ledStep = ledCount > 1 ? Math.min(44, (availH - 28) / (ledCount - 1)) : 0;
     spec.leds.forEach(function (ld, idx) {
       var ly = ledCount === 1 ? chipY + maxChipH / 2 : swSpanStart + idx * ledStep;
@@ -587,7 +590,7 @@
           'text-anchor': pc.isLeft ? 'start' : 'end',
           fill: labelColor,
           'font-family': 'ui-monospace, Menlo, Consolas, monospace',
-          'font-size': pd.name.length >= 5 ? '8.2' : '9.2',
+          'font-size': pd.name.length >= 8 ? '7.0' : pd.name.length >= 5 ? '8.2' : '9.2',
           'font-weight': '700'
         }, pd.name);
 
@@ -887,7 +890,7 @@
         netBanner.textContent =
           liveMode
             ? 'Live Mode ON: Signal wires show green (1) / grey (0). Click left switches to toggle inputs, or click any wire to inspect its net.'
-            : 'Wiring Mode: Colors show jumper type (+5V red, GND black, input blue, IC–IC orange, LED green). Hover or click any wire to highlight its net.';
+            : 'Wiring Mode:(+5V red, GND black, input blue, IC–IC orange, LED green). Hover or click any wire to highlight';
       }
     }
 
